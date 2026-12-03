@@ -1,4 +1,4 @@
-# ပုံရိပ်နေ့စဉ် · The Ponyeik Daily — Burmese Newspaper Photobooth
+# ပုံရိပ် daily · The Ponyeik Daily — Burmese Newspaper Photobooth
 
 A browser photobooth that sets your portraits as a page of a vintage Burmese newspaper.
 Everything — camera, capture, image processing, export — runs locally in the browser.

@@ -20,10 +20,10 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === 'booth'
-        ? 'ဓာတ်ပုံခန်း · The Booth — ပုံရိပ်နေ့စဉ်'
+        ? 'ဓာတ်ပုံခန်း · The Booth — ပုံရိပ် daily'
         : route === 'editor'
-          ? 'စာစီခန်း · Composing Room — ပုံရိပ်နေ့စဉ်'
-          : 'ပုံရိပ်နေ့စဉ် · The Ponyeik Daily Photobooth';
+          ? 'စာစီခန်း · Composing Room — ပုံရိပ် daily'
+          : 'ပုံရိပ် daily · The Ponyeik Daily Photobooth';
   }, [route]);
 
   if (route === 'booth') return <Booth session={session} onDone={() => go('editor')} onHome={() => go('home')} />;

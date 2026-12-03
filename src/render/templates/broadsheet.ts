@@ -50,7 +50,7 @@ export const broadsheet: Template = {
     ly += 6;
     r.hrule(M, M + leftW, ly, 1);
     ly += 8;
-    r.text('ပုံရိပ်နေ့စဉ် သတင်းထောက်', M, ly, leftW, { family: 'body', size: 15, weight: 600, color: INK_MUTE, maxLines: 1 });
+    r.text('ပုံရိပ် daily သတင်းထောက်', M, ly, leftW, { family: 'body', size: 15, weight: 600, color: INK_MUTE, maxLines: 1 });
     ly += 34;
     const subW = (leftW - 30) / 2;
     const s = { family: 'body' as const, size: 18, lineHeight: 1.75 };

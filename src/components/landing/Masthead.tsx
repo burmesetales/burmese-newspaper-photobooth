@@ -1,44 +1,47 @@
 import { PUBLICATION } from '../../lib/publication';
 import { Folio } from '../ui/Folio';
-
-function Ear({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="hidden w-40 shrink-0 border border-ink p-1 md:block lg:w-48">
-      <div className="my flex h-full flex-col items-center justify-center border border-ink/60 px-2 py-2 text-center text-[0.78rem] font-semibold">
-        {children}
-      </div>
-    </div>
-  );
-}
+import { EditionInfo } from './EditionInfo';
 
 export function Masthead() {
   return (
     <header>
-      <Folio />
-      <div className="flex items-center justify-between gap-4 py-3 sm:py-5">
-        <Ear>
-          <span>ဓာတ်ပုံ အထူးထုတ်</span>
-          <span className="smallcaps text-[0.7rem] text-ink-mute">special photo edition</span>
-        </Ear>
-        <div className="@container min-w-0 flex-1 text-center">
-          {/* Title is ~4.4em wide: size it to its own column so it never breaks between syllables. */}
-          <h1
-            className="font-display font-black leading-[1.6] tracking-normal whitespace-nowrap text-ink pt-[0.12em]"
-            style={{ fontSize: 'clamp(2.4rem, 21cqi, 7.5rem)' }}
-          >
-            {PUBLICATION.nameMy}
+      <div className="paper-in" style={{ ['--d' as string]: '0ms' }}>
+        <Folio />
+      </div>
+
+      {/* Title centred on the page; the date & weather ear sits to its right (below it on phones). */}
+      <div className="@container grid grid-cols-1 items-center gap-y-3 py-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-x-6 md:py-5">
+        <div className="min-w-0 text-center md:col-start-2">
+          <h1 className="ink-edge whitespace-nowrap text-ink" aria-label={PUBLICATION.nameMy}>
+            <span
+              aria-hidden="true"
+              className="ink-press inline-flex items-baseline justify-center pt-[0.1em] text-[min(19cqi,5.75rem)] md:text-[min(9.6cqi,8.5rem)]"
+              style={{ ['--d' as string]: '120ms' }}
+            >
+              <span className="font-display font-black leading-[1.55]">ပုံရိပ်</span>
+              <span className="ml-[0.16em] font-latin text-[0.6em] font-bold italic leading-none tracking-[-0.01em]">
+                daily
+              </span>
+            </span>
           </h1>
         </div>
-        <Ear>
-          <span>ယနေ့ ရာသီဥတု</span>
-          <span>နေသာမည် · ၃၂°</span>
-          <span className="smallcaps text-[0.7rem] text-ink-mute">fair &amp; warm</span>
-        </Ear>
+
+        <div
+          className="paper-in border-y border-ink py-2 md:w-52 md:justify-self-end md:border-y-0 md:border-l md:py-0 md:pl-5 lg:w-60"
+          style={{ ['--d' as string]: '500ms' }}
+        >
+          <EditionInfo />
+        </div>
       </div>
-      <p className="pb-2 text-center font-latin text-[0.72rem] italic tracking-wide text-ink-soft sm:text-sm">
-        {PUBLICATION.nameEn.toUpperCase()} &nbsp;·&nbsp; {PUBLICATION.taglineEn}
+
+      <p
+        className="paper-in pb-2 text-center font-latin text-[0.72rem] italic tracking-wide text-ink-soft sm:text-sm"
+        style={{ ['--d' as string]: '600ms' }}
+      >
+        {PUBLICATION.nameEn.toUpperCase()}
+        <span className="hidden sm:inline"> &nbsp;·&nbsp; {PUBLICATION.taglineEn}</span>
       </p>
-      <div className="rule-double" />
+      <div className="rule-double rule-draw" style={{ ['--d' as string]: '250ms' }} />
     </header>
   );
 }

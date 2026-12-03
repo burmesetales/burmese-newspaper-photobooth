@@ -1,7 +1,6 @@
-import { formatMyanmarDate } from '../../lib/myanmar';
 import { PUBLICATION } from '../../lib/publication';
 
-/** Volume · date · price strip at the very top of the page. */
+/** Volume · edition · price strip at the very top of the page. (The date lives in the masthead ear.) */
 export function Folio({ compact = false }: { compact?: boolean }) {
   return (
     <div className="rule-thin border-b border-ink">
@@ -9,7 +8,7 @@ export function Folio({ compact = false }: { compact?: boolean }) {
         <span className="whitespace-nowrap">
           {PUBLICATION.volume} · {PUBLICATION.issue}
         </span>
-        <span className="hidden truncate text-ink sm:block">{formatMyanmarDate()}</span>
+        <span className="hidden truncate text-ink sm:block">ဓာတ်ပုံ အထူးထုတ် · <span className="font-latin italic">Portrait Edition</span></span>
         <span className="whitespace-nowrap">
           {PUBLICATION.city} · {PUBLICATION.price}
         </span>

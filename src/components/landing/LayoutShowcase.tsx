@@ -36,7 +36,7 @@ export function LayoutShowcase() {
       <div className="rule-thick mt-2 mb-6" />
       <ul className="grid grid-cols-2 items-start gap-x-5 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
         {TEMPLATES.map((t, i) => (
-          <li key={t.id} className="flex flex-col [--frame-h:18rem] sm:[--frame-h:24rem]">
+          <li key={t.id} className="sheet-in flex flex-col [--frame-h:18rem] sm:[--frame-h:24rem]">
             <div className="flex h-72 items-end justify-center sm:h-96">
               <div className="sheet-shadow bg-paper-light" style={{ width: `min(100%, calc(var(--frame-h) * ${aspect(comps[i])}))` }}>
               <CompositionCanvas
