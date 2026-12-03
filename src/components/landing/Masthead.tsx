@@ -20,10 +20,11 @@ export function Masthead() {
           <span>ဓာတ်ပုံ အထူးထုတ်</span>
           <span className="smallcaps text-[0.7rem] text-ink-mute">special photo edition</span>
         </Ear>
-        <div className="min-w-0 flex-1 text-center">
+        <div className="@container min-w-0 flex-1 text-center">
+          {/* Title is ~4.4em wide: size it to its own column so it never breaks between syllables. */}
           <h1
-            className="font-display font-black leading-[1.6] tracking-normal text-ink pt-[0.12em]"
-            style={{ fontSize: 'clamp(2.9rem, 11vw, 7.5rem)' }}
+            className="font-display font-black leading-[1.6] tracking-normal whitespace-nowrap text-ink pt-[0.12em]"
+            style={{ fontSize: 'clamp(2.4rem, 21cqi, 7.5rem)' }}
           >
             {PUBLICATION.nameMy}
           </h1>
