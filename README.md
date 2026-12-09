@@ -1,20 +1,49 @@
 # ပုံရိပ် daily · The Ponyeik Daily — Burmese Newspaper Photobooth
 
 A browser photobooth that sets your portraits as a page of a vintage Burmese newspaper.
-Everything — camera, capture, image processing, export — runs locally in the browser.
+Take three or four photos, choose a layout, write your own headline, and download the finished
+front page as a PNG. Everything (camera, capture, image processing, export) runs locally in the
+browser: your photos never leave your device.
+
+## Features
+
+- **Photobooth capture**: a 3- or 4-frame session with a three-second countdown per frame, retake
+  and restart; switch between the device's cameras.
+- **Four newspaper layouts**: front page, booth strip, broadsheet spread and society page (see
+  [Templates](#templates)).
+- **Bilingual typesetting**: headlines, captions and dates in Myanmar script and English, with
+  Myanmar numerals and a Yangon-time dateline.
+- **Print treatments**: photo tone, halftone screen and paper stock, applied with seeded randomness
+  so every edition looks like real newsprint.
+- **Live weather box**: current conditions in Yangon from the keyless Open-Meteo API.
+- **Export**: a full-resolution PNG of the page, plus the individual photographs with or without
+  the print treatment.
+
+## Tech stack
+
+React 18 · TypeScript · Vite 6 · Tailwind CSS 4 · HTML Canvas 2D · Fontsource (Noto Serif / Sans
+Myanmar, Old Standard TT). No backend, no tracking, no analytics.
 
 ## Run
 
+Requires Node.js 20 or newer.
+
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into dist/
+npm run dev          # http://localhost:5173
+npm run build        # type-check + production build into dist/
+npm run preview      # serve the production build
 ```
 
-The camera needs a secure context: `localhost` works; to test on a phone, serve over HTTPS
-(e.g. `npx vite --host` behind an HTTPS tunnel, or `vite preview` with a certificate).
+The camera only works in a secure context. `localhost` counts as secure; to try it on a phone,
+run `npm run dev:phone`, which serves the app over HTTPS with a self-signed certificate on your
+local network (accept the browser warning on the phone). The dev server listens on all network
+interfaces so that other devices on your network can reach it.
 
-## Structure
+**Browser support:** a recent Chrome, Edge, Safari (14.1+) or Firefox (125+). Myanmar line
+breaking needs `Intl.Segmenter`, and the camera needs `getUserMedia`.
+
+## How it works
 
 ```
 src/
@@ -35,8 +64,9 @@ Fontsource and explicitly loaded with `document.fonts.load()` — including the 
 subset — before any canvas text is drawn. Line wrapping uses `Intl.Segmenter` (ICU's Burmese word
 dictionary) and never splits a grapheme cluster. Myanmar text is never letter-spaced.
 
-**Privacy.** No network calls with photo data, no storage. Camera tracks are stopped when leaving the
-booth, when the tab is hidden (restarted on return), and on page hide.
+**Privacy.** No photo data is sent anywhere and nothing is stored. The only network request is the
+weather lookup, which carries Yangon's fixed coordinates and nothing about the user. Camera tracks
+are stopped when leaving the booth, when the tab is hidden (restarted on return), and on page hide.
 
 ## Templates
 
@@ -49,3 +79,11 @@ booth, when the tab is hidden (restarted on return), and on page hide.
 
 Add a template by implementing `Template` in `src/render/templates/common.ts` and registering it in
 `templates/index.ts`.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE).
+
+The bundled fonts keep their own licences: Noto Serif Myanmar, Noto Sans Myanmar and Old Standard TT
+are distributed under the SIL Open Font License 1.1 (via Fontsource). Weather data comes from
+[Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
