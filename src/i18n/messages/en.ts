@@ -7,7 +7,8 @@ export const en = {
     titleHome: 'ပုံရိပ် daily · Newspaper Photobooth',
     titleBooth: 'The Booth — ပုံရိပ် daily',
     titleEditor: 'Composing Room — ပုံရိပ် daily',
-    titlePrivacy: 'Privacy policy — ပုံရိပ် daily',
+    titlePrivacy: 'Privacy & Safety — ပုံရိပ် daily',
+    titleTerms: 'Terms of Use — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Newspaper Photobooth',
@@ -103,8 +104,13 @@ export const en = {
     retakeN: (n: number) => `Retake photograph ${n}`,
     frameEmpty: (n: number, next: boolean) => `Frame ${n}, empty${next ? ', next to be taken' : ''}`,
     photoAlt: (n: number) => `Photograph ${n}`,
-    captureError: (msg: string) => `Couldn’t capture: ${msg}`,
+    captureError: 'Couldn’t capture that frame. Please try again.',
     privacy: 'Photos stay in this tab’s memory. The camera turns off when you leave this screen.',
+    cameraOff: 'Turn camera off',
+    cameraOn: 'Turn camera on',
+    offTitle: 'The camera is off',
+    offBody: 'Nothing is being captured. Turn it back on when you are ready to continue.',
+    why: 'The booth uses your camera only to take the photographs for your page.',
     starting: 'Starting the camera…',
     waiting: 'Waiting for camera permission',
     paused: 'Camera paused while this tab was hidden.',
@@ -168,7 +174,7 @@ export const en = {
     close: 'Close',
     closeLabel: 'Close export preview',
     printing: 'Printing the full-size proof…',
-    failed: (msg: string) => `Printing failed: ${msg}`,
+    failed: 'Printing failed. Please try again, or choose a different layout.',
     finalAlt: 'Final newspaper page, exactly as it will be downloaded',
     download: 'Download PNG',
     size: (w: number, h: number, mb: string) => `${w} × ${h} px · ${mb} MB PNG`,
@@ -236,48 +242,127 @@ export const en = {
     continue: 'Continue',
     policy: 'Read the full privacy policy',
     note: 'This notice appears each time you open the site.',
+    terms: 'By continuing you agree to the Terms of Use.',
   },
   privacy: {
-    kicker: 'The fine print',
-    title: 'Privacy policy',
-    intro: 'ပုံရိပ် daily is a photobooth that runs in your web browser. This page explains exactly what happens to your photos, and what — if anything — leaves your device.',
+    kicker: 'Privacy & Safety',
+    title: 'How your photos and data are handled',
+    updated: 'Last updated: 11 December 2026',
+    intro: 'ပုံရိပ် daily is a photobooth that runs in your web browser. This page explains what the site collects, where your photos go, and the limits of what it can promise.',
     back: 'Back',
     sections: [
       {
-        heading: 'The camera',
+        heading: 'What the site collects',
         body: [
-          'The camera is used only on the booth screen. Your browser asks for your permission before it starts, and you can refuse or withdraw that permission at any time in your browser settings.',
+          'Nothing about you. There are no accounts, sign-ups, names, email addresses, cookies, analytics or advertising.',
+          'The only thing saved on your device is your language choice, kept in your browser’s local storage so the site opens in that language next time.',
+        ],
+      },
+      {
+        heading: 'Where your photos are processed',
+        body: [
+          'Everything happens in your browser, on your device: capturing frames, applying filters, laying out the newspaper page and creating the PNG file.',
+          'Photos are never uploaded. No server, and no outside service, receives any image data. This was checked against the site’s code and its network requests.',
+        ],
+      },
+      {
+        heading: 'Whether photos are stored',
+        body: [
+          'Photos are held only in this tab’s memory while you use the booth. They are not written to cookies, local storage, a database or any other storage.',
+          'They are discarded when you retake a frame, choose Start over or New session, reload the page, or close the tab.',
+        ],
+      },
+      {
+        heading: 'Camera permission',
+        body: [
+          'The camera is used only on the booth screen, never on the welcome screen or front page. Your browser asks for permission first; you can refuse, and you can withdraw permission at any time in your browser settings.',
           'Only video is requested, never sound. The live picture is shown on screen but not recorded; a still is kept only when you press the shutter.',
-          'The camera switches off when you leave the booth, and pauses while the page is in the background.',
+          'You can turn the camera off at any time with the camera switch in the booth. It also switches off when you leave the booth, and pauses while the page is in the background.',
         ],
       },
       {
-        heading: 'Your photos',
+        heading: 'Third-party services and location',
         body: [
-          'Every photo is processed in your browser: filters, layouts and the finished newspaper page are drawn on this device.',
-          'Photos are never uploaded. No server, and no outside service, receives any image data.',
-          'Photos are held only in this tab’s memory. They are erased when you start over, reload the page or close the tab. Nothing is saved to your device unless you choose to download it.',
+          'The site never asks for your location.',
+          'To show the weather in Yangon, the page asks Open-Meteo (api.open-meteo.com) for current conditions. The request contains only the fixed coordinates of Yangon — no photos and nothing about you — and is sent without cookies or a referrer. Like any web request, it reveals your IP address to that service.',
+          'Opening the site loads its pages and fonts from the server that hosts it. That server sees ordinary requests, including your IP address. No other service is contacted.',
         ],
       },
       {
-        heading: 'What leaves your device',
+        heading: 'Exporting photos',
         body: [
-          'Opening the site loads its pages and fonts from the server that hosts it, as with any website. That server sees ordinary requests, including your IP address.',
-          'To show the weather in Yangon, the page asks Open-Meteo (api.open-meteo.com) for current conditions. The request contains only the fixed coordinates of Yangon — no photos and nothing about you — though, like any web request, it reveals your IP address to that service.',
-          'Nothing else is sent anywhere.',
+          'A PNG is created only when you choose to download it. It is generated on your device and saved straight to your downloads; it is not sent anywhere.',
+          'The files contain the picture and no camera details, location or other personal metadata.',
+          'Once a file is downloaded, you are responsible for how you store and share it.',
         ],
       },
       {
-        heading: 'What is stored on your device',
+        heading: 'Clearing your session',
         body: [
-          'Your language choice is kept in your browser’s local storage so the site opens in that language next time. Nothing else is stored: no cookies, no photos, no identifiers.',
+          'Choose Start over in the booth or New session in the editor to discard all photos. Closing or reloading the tab discards everything as well.',
+          'To forget your language choice, clear this site’s data in your browser settings.',
         ],
       },
       {
-        heading: 'No tracking',
-        body: ['There are no accounts, analytics, advertising or third-party trackers.'],
+        heading: 'Limitations',
+        body: [
+          'When the browser actually frees memory is up to the browser; the site releases its references to your photos but cannot guarantee that memory is wiped.',
+          'Photos are not encrypted: they never leave your device, so there is nothing to encrypt in transit, and nothing is stored to encrypt at rest.',
+          'The site cannot protect photos once they are downloaded, nor against software on your device, browser extensions or anyone with access to your screen.',
+        ],
       },
     ],
+    contact: {
+      heading: 'Contact',
+      body: 'For privacy questions or concerns, contact the operator through the project’s GitHub repository.',
+      link: 'Open the repository',
+    },
+  },
+  terms: {
+    kicker: 'Terms of Use',
+    title: 'Using the photobooth responsibly',
+    updated: 'Last updated: 11 December 2026',
+    intro: 'By using ပုံရိပ် daily you agree to these terms. They are written to be read, not to surprise you.',
+    back: 'Back',
+    sections: [
+      {
+        heading: 'Photographing other people',
+        body: [
+          'Only photograph people who have agreed to be photographed, and only share or publish their image with their consent.',
+          'Take particular care with children and with anyone who cannot easily say no.',
+        ],
+      },
+      {
+        heading: 'Your content',
+        body: [
+          'You own the photos and text you create, and you are responsible for them — including headlines and captions, and where you share the finished page.',
+          'Do not use the site to harass, impersonate, mislead or harm anyone, to create content that is unlawful, or to present a made-up newspaper page as real news.',
+        ],
+      },
+      {
+        heading: 'The service',
+        body: [
+          'The site is offered free of charge, as it is. It depends on your browser and camera and may not work on every device; features may change.',
+          'Privacy and security measures are described honestly on the Privacy & Safety page, including their limits.',
+        ],
+      },
+      {
+        heading: 'Limitation of liability',
+        body: [
+          'To the extent the law allows, the operator is not liable for indirect or consequential losses arising from use of the site, or for how photos are used after you download or share them.',
+          'Nothing in these terms limits liability that cannot be limited by law, or affects rights you have as a consumer.',
+        ],
+      },
+      {
+        heading: 'Open source',
+        body: ['The site’s code is published under the MIT License; the bundled fonts keep their own licences.'],
+      },
+    ],
+    contact: {
+      heading: 'Contact',
+      body: 'Questions about these terms can be raised through the project’s GitHub repository.',
+      link: 'Open the repository',
+    },
   },
   languages: {
     en: 'English',

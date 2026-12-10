@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Route = 'home' | 'booth' | 'editor' | 'privacy';
+export type Route = 'home' | 'booth' | 'editor' | 'privacy' | 'terms';
 
 function parse(): Route {
   const h = window.location.hash.replace(/^#\/?/, '');
-  return h === 'booth' || h === 'editor' || h === 'privacy' ? h : 'home';
+  return h === 'booth' || h === 'editor' || h === 'privacy' || h === 'terms' ? h : 'home';
 }
 
 /** Tiny hash router so the browser/Android back button moves between screens. */

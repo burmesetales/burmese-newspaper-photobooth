@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
 import { hashString } from '../../lib/random';
 import { FILTER_CATEGORIES, FILTERS, filtersIn, processPhoto, type FilterCategory, type FilterId } from '../../processing/filters';
+import { registerPhotoCache, releaseCanvas } from '../../render/photoCaches';
 import type { PhotoSource } from '../../render/types';
 import { Segmented } from '../ui/Controls';
 
 const THUMB_W = 150;
 const THUMB_H = 112;
-const thumbCache = new Map<string, HTMLCanvasElement>();
+const thumbCache = registerPhotoCache(new Map<string, HTMLCanvasElement>());
 
 /** Run `fn` when the browser is idle, so thumbnails never compete with typing or the shutter. */
 function whenIdle(fn: () => void, delay: number) {
@@ -43,7 +44,11 @@ function FilterSwatch({ photo, filter, index }: { photo: PhotoSource; filter: Fi
       const img = processPhoto(photo, pw, Math.round(THUMB_H * dpr), { filter, grain: FILTERS[filter].grain }, pw / 420, hashString(photo.id));
       thumbCache.set(key, img);
       // Keep roughly two sessions' worth; older sessions' swatches are dropped.
-      if (thumbCache.size > 40) thumbCache.delete(thumbCache.keys().next().value!);
+      if (thumbCache.size > 40) {
+        const oldest = thumbCache.keys().next().value!;
+        releaseCanvas(thumbCache.get(oldest)!);
+        thumbCache.delete(oldest);
+      }
       paint(img);
     }, index * 40);
   }, [photo, filter, index]);

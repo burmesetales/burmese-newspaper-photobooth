@@ -24,7 +24,7 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
   const { t, num } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [rendered, setRendered] = useState<Rendered | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [busyPhoto, setBusyPhoto] = useState<number | null>(null);
   const slug = useRef(timestampSlug());
 
@@ -40,7 +40,7 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
     let cancelled = false;
     let url: string | null = null;
     setRendered(null);
-    setError(null);
+    setError(false);
     slug.current = timestampSlug();
     // Yield so the dialog paints its "printing" state first.
     const id = setTimeout(async () => {
@@ -54,7 +54,8 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
         url = URL.createObjectURL(blob);
         setRendered({ blob, url, w, h });
       } catch (e) {
-        if (!cancelled) setError((e as Error).message);
+        if (import.meta.env.DEV) console.error(e);
+        if (!cancelled) setError(true);
       }
     }, 60);
     return () => {
@@ -106,7 +107,7 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
               <img key={rendered.url} src={rendered.url} alt={t.exportDialog.finalAlt} className="sheet-shadow develop-sheet max-h-full max-w-full object-contain" />
             ) : error ? (
               <p role="alert" className="text-stamp">
-                {t.exportDialog.failed(error)}
+                {t.exportDialog.failed}
               </p>
             ) : (
               <div className="flex w-56 flex-col items-center gap-3" aria-live="polite">

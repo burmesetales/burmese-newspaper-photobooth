@@ -53,17 +53,31 @@ function describe(code: number): Pick<Weather, 'sky' | 'condition'> {
 }
 
 async function fetchWeather(signal: AbortSignal): Promise<Weather> {
-  const res = await fetch(URL, { signal });
+  // Send nothing beyond the fixed query: no cookies or credentials, no Referer.
+  const res = await fetch(URL, { signal, credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.headers.get('content-type')?.includes('json')) throw new Error('Unexpected response');
   const json = (await res.json()) as {
     current?: { time?: string; temperature_2m?: number; weather_code?: number; is_day?: number };
   };
   const c = json.current;
-  if (!c || typeof c.temperature_2m !== 'number' || typeof c.weather_code !== 'number') throw new Error('Malformed');
+  // Treat the upstream as untrusted: only plausible numbers and a well-formed time get through.
+  if (
+    !c ||
+    typeof c.temperature_2m !== 'number' ||
+    !Number.isFinite(c.temperature_2m) ||
+    c.temperature_2m < -60 ||
+    c.temperature_2m > 70 ||
+    typeof c.weather_code !== 'number' ||
+    !Number.isInteger(c.weather_code) ||
+    c.weather_code < 0 ||
+    c.weather_code > 99
+  )
+    throw new Error('Malformed');
   return {
     tempC: c.temperature_2m,
     isDay: c.is_day !== 0,
-    observedAt: c.time?.slice(11, 16) ?? '',
+    observedAt: typeof c.time === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(c.time) ? c.time.slice(11, 16) : '',
     ...describe(c.weather_code),
   };
 }

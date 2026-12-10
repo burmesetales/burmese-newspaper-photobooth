@@ -9,3 +9,6 @@ export const PUBLICATION = {
   city: 'ရန်ကုန်',
   price: 'တန်ဖိုး ကျပ် ၅၀',
 };
+
+/** Where readers can reach the operator (privacy questions, issues). A fixed, trusted URL. */
+export const REPO_URL = 'https://github.com/burmesetales/burmese-newspaper-photobooth';

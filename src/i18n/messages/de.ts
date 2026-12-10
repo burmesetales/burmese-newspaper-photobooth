@@ -5,7 +5,8 @@ export const de: Messages = {
     titleHome: 'ပုံရိပ် daily · Zeitungs-Fotokabine',
     titleBooth: 'Die Kabine — ပုံရိပ် daily',
     titleEditor: 'Setzerei — ပုံရိပ် daily',
-    titlePrivacy: 'Datenschutz — ပုံရိပ် daily',
+    titlePrivacy: 'Datenschutz & Sicherheit — ပုံရိပ် daily',
+    titleTerms: 'Nutzungsbedingungen — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Zeitungs-Fotokabine',
@@ -101,8 +102,13 @@ export const de: Messages = {
     retakeN: (n: number) => `Foto ${n} wiederholen`,
     frameEmpty: (n: number, next: boolean) => `Bild ${n}, leer${next ? ', wird als Nächstes aufgenommen' : ''}`,
     photoAlt: (n: number) => `Foto ${n}`,
-    captureError: (msg: string) => `Aufnahme fehlgeschlagen: ${msg}`,
+    captureError: 'Die Aufnahme ist fehlgeschlagen. Bitte versuchen Sie es erneut.',
     privacy: 'Die Fotos bleiben im Speicher dieses Tabs. Die Kamera schaltet sich ab, wenn Sie diese Seite verlassen.',
+    cameraOff: 'Kamera ausschalten',
+    cameraOn: 'Kamera einschalten',
+    offTitle: 'Die Kamera ist aus',
+    offBody: 'Es wird nichts aufgenommen. Schalten Sie sie wieder ein, wenn Sie weitermachen möchten.',
+    why: 'Die Kabine nutzt Ihre Kamera nur, um die Fotos für Ihre Seite aufzunehmen.',
     starting: 'Kamera wird gestartet …',
     waiting: 'Warte auf die Kamerafreigabe',
     paused: 'Kamera pausiert, solange dieser Tab ausgeblendet war.',
@@ -166,7 +172,7 @@ export const de: Messages = {
     close: 'Schließen',
     closeLabel: 'Exportvorschau schließen',
     printing: 'Der Andruck in voller Größe wird gedruckt …',
-    failed: (msg: string) => `Druck fehlgeschlagen: ${msg}`,
+    failed: 'Der Druck ist fehlgeschlagen. Bitte erneut versuchen oder ein anderes Layout wählen.',
     finalAlt: 'Fertige Zeitungsseite, genau so, wie sie heruntergeladen wird',
     download: 'PNG herunterladen',
     size: (w: number, h: number, mb: string) => `${w} × ${h} px · ${mb.replace('.', ',')} MB PNG`,
@@ -234,48 +240,127 @@ export const de: Messages = {
     continue: 'Weiter',
     policy: 'Vollständige Datenschutzerklärung lesen',
     note: 'Dieser Hinweis erscheint bei jedem Öffnen der Website.',
+    terms: 'Mit „Weiter“ stimmen Sie den Nutzungsbedingungen zu.',
   },
   privacy: {
-    kicker: 'Das Kleingedruckte',
-    title: 'Datenschutzerklärung',
-    intro: 'ပုံရိပ် daily ist eine Fotokabine, die in Ihrem Webbrowser läuft. Diese Seite erklärt genau, was mit Ihren Fotos geschieht und was – wenn überhaupt – Ihr Gerät verlässt.',
+    kicker: 'Datenschutz & Sicherheit',
+    title: 'Wie mit Ihren Fotos und Daten umgegangen wird',
+    updated: 'Stand: 11. Dezember 2026',
+    intro: 'ပုံရိပ် daily ist eine Fotokabine, die in Ihrem Webbrowser läuft. Diese Seite erklärt, was die Website erhebt, wohin Ihre Fotos gehen und wo die Grenzen ihrer Zusagen liegen.',
     back: 'Zurück',
     sections: [
       {
-        heading: 'Die Kamera',
+        heading: 'Was die Website erhebt',
         body: [
-          'Die Kamera wird nur in der Kabine verwendet. Ihr Browser fragt vor dem Start um Erlaubnis; Sie können sie verweigern oder jederzeit in den Browsereinstellungen widerrufen.',
+          'Nichts über Sie. Es gibt keine Konten, Registrierung, Namen, E-Mail-Adressen, Cookies, Analysen oder Werbung.',
+          'Auf Ihrem Gerät gespeichert wird nur Ihre Sprachwahl – im lokalen Speicher Ihres Browsers, damit die Website beim nächsten Mal in dieser Sprache öffnet.',
+        ],
+      },
+      {
+        heading: 'Wo Ihre Fotos verarbeitet werden',
+        body: [
+          'Alles geschieht in Ihrem Browser, auf Ihrem Gerät: Aufnahme, Filter, Satz der Zeitungsseite und Erstellen der PNG-Datei.',
+          'Fotos werden niemals hochgeladen. Kein Server und kein externer Dienst erhält Bilddaten. Das wurde am Code der Website und an ihren Netzwerkanfragen überprüft.',
+        ],
+      },
+      {
+        heading: 'Ob Fotos gespeichert werden',
+        body: [
+          'Fotos liegen nur im Arbeitsspeicher dieses Tabs, solange Sie die Kabine nutzen. Sie werden nicht in Cookies, im lokalen Speicher, in einer Datenbank oder anderswo gespeichert.',
+          'Sie werden verworfen, wenn Sie ein Bild wiederholen, „Neu beginnen“ oder „Neue Sitzung“ wählen, die Seite neu laden oder den Tab schließen.',
+        ],
+      },
+      {
+        heading: 'Kameraberechtigung',
+        body: [
+          'Die Kamera wird nur in der Kabine verwendet, nie auf dem Begrüßungsbildschirm oder der Titelseite. Ihr Browser fragt zuerst um Erlaubnis; Sie können ablehnen und die Erlaubnis jederzeit in den Browsereinstellungen widerrufen.',
           'Angefordert wird nur Video, niemals Ton. Das Live-Bild wird angezeigt, aber nicht aufgezeichnet; ein Standbild entsteht nur, wenn Sie auslösen.',
-          'Die Kamera schaltet sich ab, wenn Sie die Kabine verlassen, und pausiert, solange die Seite im Hintergrund ist.',
+          'Mit dem Kameraschalter in der Kabine können Sie die Kamera jederzeit ausschalten. Sie schaltet sich auch ab, wenn Sie die Kabine verlassen, und pausiert, solange die Seite im Hintergrund ist.',
         ],
       },
       {
-        heading: 'Ihre Fotos',
+        heading: 'Drittanbieter und Standort',
         body: [
-          'Jedes Foto wird in Ihrem Browser bearbeitet: Filter, Layouts und die fertige Zeitungsseite entstehen auf diesem Gerät.',
-          'Fotos werden niemals hochgeladen. Kein Server und kein externer Dienst erhält Bilddaten.',
-          'Fotos liegen nur im Speicher dieses Tabs. Sie werden gelöscht, wenn Sie neu beginnen, die Seite neu laden oder den Tab schließen. Auf Ihrem Gerät wird nichts gespeichert, außer Sie laden es herunter.',
+          'Die Website fragt nie nach Ihrem Standort.',
+          'Für das Wetter in Rangun fragt die Seite bei Open-Meteo (api.open-meteo.com) die aktuellen Bedingungen ab. Die Anfrage enthält nur die festen Koordinaten von Rangun – keine Fotos und nichts über Sie – und wird ohne Cookies und ohne Referrer gesendet. Wie jede Webanfrage übermittelt sie Ihre IP-Adresse an diesen Dienst.',
+          'Beim Öffnen werden Seiten und Schriften vom Server geladen, der die Website bereitstellt. Dieser Server sieht gewöhnliche Anfragen, einschließlich Ihrer IP-Adresse. Kein anderer Dienst wird kontaktiert.',
         ],
       },
       {
-        heading: 'Was Ihr Gerät verlässt',
+        heading: 'Fotos exportieren',
         body: [
-          'Beim Öffnen werden Seiten und Schriften vom Server geladen, der die Website bereitstellt – wie bei jeder Website. Dieser Server sieht gewöhnliche Anfragen, einschließlich Ihrer IP-Adresse.',
-          'Für das Wetter in Rangun fragt die Seite bei Open-Meteo (api.open-meteo.com) die aktuellen Bedingungen ab. Die Anfrage enthält nur die festen Koordinaten von Rangun – keine Fotos und nichts über Sie –, übermittelt aber wie jede Webanfrage Ihre IP-Adresse an diesen Dienst.',
-          'Sonst wird nichts gesendet.',
+          'Eine PNG-Datei entsteht nur, wenn Sie sie herunterladen. Sie wird auf Ihrem Gerät erzeugt und direkt in Ihre Downloads gespeichert; sie wird nirgendwohin gesendet.',
+          'Die Dateien enthalten das Bild und keine Kameradaten, keinen Standort und keine sonstigen persönlichen Metadaten.',
+          'Nach dem Herunterladen sind Sie dafür verantwortlich, wie Sie die Datei aufbewahren und teilen.',
         ],
       },
       {
-        heading: 'Was auf Ihrem Gerät gespeichert wird',
+        heading: 'Sitzung löschen',
         body: [
-          'Ihre Sprachwahl wird im lokalen Speicher Ihres Browsers abgelegt, damit die Website beim nächsten Mal in dieser Sprache öffnet. Sonst wird nichts gespeichert: keine Cookies, keine Fotos, keine Kennungen.',
+          'Wählen Sie „Neu beginnen“ in der Kabine oder „Neue Sitzung“ in der Setzerei, um alle Fotos zu verwerfen. Auch Schließen oder Neuladen des Tabs verwirft alles.',
+          'Um Ihre Sprachwahl zu entfernen, löschen Sie die Daten dieser Website in Ihren Browsereinstellungen.',
         ],
       },
       {
-        heading: 'Kein Tracking',
-        body: ['Es gibt keine Konten, keine Analysen, keine Werbung und keine Tracker von Drittanbietern.'],
+        heading: 'Grenzen',
+        body: [
+          'Wann der Speicher tatsächlich freigegeben wird, entscheidet der Browser. Die Website gibt ihre Verweise auf Ihre Fotos frei, kann aber nicht garantieren, dass der Speicher gelöscht ist.',
+          'Fotos werden nicht verschlüsselt: Sie verlassen Ihr Gerät nie, daher gibt es nichts für die Übertragung zu verschlüsseln, und es wird nichts gespeichert, das verschlüsselt werden müsste.',
+          'Nach dem Herunterladen sowie gegenüber Software auf Ihrem Gerät, Browser-Erweiterungen oder Personen mit Blick auf Ihren Bildschirm kann die Website Fotos nicht schützen.',
+        ],
       },
     ],
+    contact: {
+      heading: 'Kontakt',
+      body: 'Bei Fragen oder Bedenken zum Datenschutz wenden Sie sich über das GitHub-Repository des Projekts an den Betreiber.',
+      link: 'Repository öffnen',
+    },
+  },
+  terms: {
+    kicker: 'Nutzungsbedingungen',
+    title: 'Die Fotokabine verantwortungsvoll nutzen',
+    updated: 'Stand: 11. Dezember 2026',
+    intro: 'Mit der Nutzung von ပုံရိပ် daily stimmen Sie diesen Bedingungen zu. Sie sind zum Lesen geschrieben, nicht zum Überraschen.',
+    back: 'Zurück',
+    sections: [
+      {
+        heading: 'Andere Menschen fotografieren',
+        body: [
+          'Fotografieren Sie nur Menschen, die damit einverstanden sind, und teilen oder veröffentlichen Sie ihr Bild nur mit ihrer Einwilligung.',
+          'Seien Sie besonders sorgfältig bei Kindern und bei allen, die nicht leicht Nein sagen können.',
+        ],
+      },
+      {
+        heading: 'Ihre Inhalte',
+        body: [
+          'Die Fotos und Texte, die Sie erstellen, gehören Ihnen, und Sie sind dafür verantwortlich – einschließlich Schlagzeilen, Bildunterschriften und wo Sie die fertige Seite teilen.',
+          'Nutzen Sie die Website nicht, um andere zu belästigen, sich als jemand anderes auszugeben, zu täuschen oder zu schaden, um rechtswidrige Inhalte zu erstellen oder eine erfundene Zeitungsseite als echte Nachricht auszugeben.',
+        ],
+      },
+      {
+        heading: 'Der Dienst',
+        body: [
+          'Die Website wird kostenlos und so, wie sie ist, angeboten. Sie hängt von Ihrem Browser und Ihrer Kamera ab und funktioniert möglicherweise nicht auf jedem Gerät; Funktionen können sich ändern.',
+          'Maßnahmen zu Datenschutz und Sicherheit werden auf der Seite „Datenschutz & Sicherheit“ ehrlich beschrieben – einschließlich ihrer Grenzen.',
+        ],
+      },
+      {
+        heading: 'Haftungsbeschränkung',
+        body: [
+          'Soweit gesetzlich zulässig, haftet der Betreiber nicht für mittelbare Schäden oder Folgeschäden aus der Nutzung der Website oder für die Verwendung von Fotos, nachdem Sie sie heruntergeladen oder geteilt haben.',
+          'Diese Bedingungen schränken keine Haftung ein, die gesetzlich nicht beschränkt werden kann, und berühren keine Rechte, die Ihnen als Verbraucher zustehen.',
+        ],
+      },
+      {
+        heading: 'Open Source',
+        body: ['Der Code der Website steht unter der MIT-Lizenz; die mitgelieferten Schriften behalten ihre eigenen Lizenzen.'],
+      },
+    ],
+    contact: {
+      heading: 'Kontakt',
+      body: 'Fragen zu diesen Bedingungen können über das GitHub-Repository des Projekts gestellt werden.',
+      link: 'Repository öffnen',
+    },
   },
   languages: {
     en: 'Englisch',

@@ -27,7 +27,7 @@ export function Booth({ session, onDone, onHome }: Props) {
   const [timer, setTimer] = useState<Timer>(3);
   const [flashKey, setFlashKey] = useState(0);
   const [auto, setAuto] = useState(true);
-  const [captureError, setCaptureError] = useState<string | null>(null);
+  const [captureError, setCaptureError] = useState(false);
   const sequence = useRef(false);
   const autoTimer = useRef<number | undefined>(undefined);
 
@@ -42,7 +42,7 @@ export function Booth({ session, onDone, onHome }: Props) {
 
   const shoot = useCallback(() => {
     if (!live || shooting || session.complete) return;
-    setCaptureError(null);
+    setCaptureError(false);
     sequence.current = true;
     setCountdown(timer);
   }, [live, shooting, session.complete, timer]);
@@ -61,7 +61,8 @@ export function Booth({ session, onDone, onHome }: Props) {
       .then((shot) => session.capture(shot))
       .catch((e: Error) => {
         sequence.current = false;
-        setCaptureError(e.message);
+        if (import.meta.env.DEV) console.error(e);
+        setCaptureError(true);
       })
       .finally(() => setCountdown(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,6 +100,18 @@ export function Booth({ session, onDone, onHome }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [shoot, cancel, shooting]);
 
+  // An explicit off switch, so the reader can stop the camera without leaving.
+  const [camOff, setCamOff] = useState(false);
+  const turnOff = () => {
+    cancel();
+    cam.stop();
+    setCamOff(true);
+  };
+  const turnOn = () => {
+    setCamOff(false);
+    cam.retry();
+  };
+
   const leave = (to: () => void) => {
     cancel();
     cam.stop(); // stop tracks immediately, not just on unmount
@@ -123,6 +136,7 @@ export function Booth({ session, onDone, onHome }: Props) {
             countdown={countdown}
             flashKey={flashKey}
             shotLabel={shotLabel}
+            off={camOff ? { onTurnOn: turnOn } : undefined}
           >
             {cam.status === 'error' && cam.error && (
               <div className="absolute inset-0 flex items-center justify-center overflow-auto p-4">
@@ -207,7 +221,7 @@ export function Booth({ session, onDone, onHome }: Props) {
 
           {captureError && (
             <p role="alert" className="text-sm text-stamp">
-              {t.booth.captureError(captureError)}
+              {t.booth.captureError}
             </p>
           )}
 
@@ -252,7 +266,23 @@ export function Booth({ session, onDone, onHome }: Props) {
             </div>
           </div>
 
-          <p className="hidden text-xs leading-normal text-ink-mute landscape:mt-auto landscape:block">{t.booth.privacy}</p>
+          <div className="flex flex-col gap-2 border-t border-ink/15 pt-3 landscape:mt-auto">
+            <button
+              type="button"
+              onClick={camOff ? turnOn : turnOff}
+              disabled={!camOff && cam.status === 'error'}
+              aria-pressed={camOff}
+              className="ui-btn ui-btn-ghost h-9 justify-start gap-2 self-start px-2 text-[0.8rem]"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M3 7h3l2-2h8l2 2h3v12H3z" />
+                <circle cx="12" cy="13" r="3.5" />
+                {!camOff && <path d="M3 3l18 18" />}
+              </svg>
+              {camOff ? t.booth.cameraOn : t.booth.cameraOff}
+            </button>
+            <p className="hidden text-xs leading-normal text-ink-mute landscape:block">{t.booth.privacy}</p>
+          </div>
         </section>
       </main>
     </div>

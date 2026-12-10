@@ -1,16 +1,30 @@
+import { useEffect } from 'react';
 import { useI18n } from '../../i18n';
+import { REPO_URL } from '../../lib/publication';
 import { AppHeader } from '../ui/AppHeader';
 import { ShieldIcon } from './ShieldIcon';
 
 interface Props {
+  doc: 'privacy' | 'terms';
   onBack: () => void;
   onHome: () => void;
+  onOther: () => void;
 }
 
-/** The full privacy policy: every statement here matches what the code does. */
-export function PrivacyPolicy({ onBack, onHome }: Props) {
+/**
+ * Privacy & Safety and Terms of Use. Every statement in the privacy copy is
+ * checked against the code (see docs/security-audit.md); update both together.
+ */
+export function LegalPage({ doc, onBack, onHome, onOther }: Props) {
   const { t, num } = useI18n();
-  const p = t.privacy;
+  const p = t[doc];
+  const other = doc === 'privacy' ? t.terms : t.privacy;
+  // Braces matter: scrollTo returns a Promise in current Chrome, and an effect
+  // must return nothing or a cleanup function.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [doc]);
+
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader onHome={onHome}>
@@ -25,7 +39,8 @@ export function PrivacyPolicy({ onBack, onHome }: Props) {
             <p className="kicker text-ink-mute">{p.kicker}</p>
           </div>
           <h1 className="welcome-title mt-4 font-display font-black text-ink">{p.title}</h1>
-          <p className="welcome-lead mt-3 text-ink-soft">{p.intro}</p>
+          <p className="ui-hint mt-2">{p.updated}</p>
+          <p className="welcome-lead mt-4 text-ink-soft">{p.intro}</p>
           <div className="rule-double mt-7" />
           {p.sections.map((s, i) => (
             <section key={i} className="policy-section border-b border-ink/20 py-6">
@@ -44,10 +59,27 @@ export function PrivacyPolicy({ onBack, onHome }: Props) {
               </div>
             </section>
           ))}
-          <div className="mt-8">
+          <section className="policy-section py-6">
+            <h2 className="font-display text-[1.25rem] font-bold text-ink">{p.contact.heading}</h2>
+            <p className="policy-body mt-3 text-ink-soft">{p.contact.body}</p>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="welcome-link mt-2 inline-block text-ink">
+              {p.contact.link} <span aria-hidden="true">↗</span>
+            </a>
+          </section>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button type="button" onClick={onBack} className="ui-btn ui-btn-primary min-h-12 px-6">
               <span aria-hidden="true">←</span> {p.back}
             </button>
+            <a
+              href={doc === 'privacy' ? '#/terms' : '#/privacy'}
+              onClick={(e) => {
+                e.preventDefault();
+                onOther();
+              }}
+              className="welcome-link text-ink"
+            >
+              {other.kicker}
+            </a>
           </div>
         </article>
       </main>

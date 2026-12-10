@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { forgetPhotosExcept, releaseCanvas } from '../render/photoCaches';
 import type { Shot, ShotCount } from './types';
 
 interface State {
@@ -61,16 +62,28 @@ export function usePhotoSession(initial: ShotCount = 4) {
     target: 0,
   });
 
-  // Revoke thumbnail URLs for shots that have left the session.
-  const live = useRef(new Set<string>());
+  // When shots leave the session (retake, start over), release what they held:
+  // the thumbnail blob URL, the full-size capture canvas, and any filtered
+  // copies in the render caches.
+  const live = useRef(new Map<string, Shot>());
   useEffect(() => {
-    const current = new Set(state.shots.filter((s): s is Shot => !!s).map((s) => s.thumbUrl));
-    live.current.forEach((url) => {
-      if (!current.has(url)) URL.revokeObjectURL(url);
+    const current = new Map(state.shots.filter((s): s is Shot => !!s).map((s) => [s.id, s]));
+    live.current.forEach((shot, id) => {
+      if (!current.has(id)) {
+        URL.revokeObjectURL(shot.thumbUrl);
+        releaseCanvas(shot.image);
+      }
     });
     live.current = current;
+    forgetPhotosExcept(new Set(current.keys()));
   }, [state.shots]);
-  useEffect(() => () => live.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  useEffect(
+    () => () => {
+      live.current.forEach((shot) => URL.revokeObjectURL(shot.thumbUrl));
+      forgetPhotosExcept(new Set());
+    },
+    [],
+  );
 
   const photos = useMemo(() => state.shots.filter((s): s is Shot => !!s), [state.shots]);
   const filled = photos.length;

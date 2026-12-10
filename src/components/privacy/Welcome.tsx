@@ -6,13 +6,14 @@ import { ShieldIcon } from './ShieldIcon';
 interface Props {
   onContinue: () => void;
   onPolicy: () => void;
+  onTerms: () => void;
 }
 
 /**
  * The first thing a reader sees in each visit: what happens to their photos.
  * It never touches the camera; the booth asks for that only when opened.
  */
-export function Welcome({ onContinue, onPolicy }: Props) {
+export function Welcome({ onContinue, onPolicy, onTerms }: Props) {
   const { t, num } = useI18n();
   const w = t.welcome;
   const cta = useRef<HTMLButtonElement>(null);
@@ -71,7 +72,19 @@ export function Welcome({ onContinue, onPolicy }: Props) {
                 {w.policy}
               </a>
             </div>
-            <p className="ui-hint mt-5 text-center sm:text-left">{w.note}</p>
+            <p className="ui-hint mt-5 text-center sm:text-left">
+              {w.note}{' '}
+              <a
+                href="#/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onTerms();
+                }}
+                className="welcome-link"
+              >
+                {w.terms}
+              </a>
+            </p>
           </div>
         </section>
       </main>

@@ -301,6 +301,9 @@ export function drawCover(
   dw: number,
   dh: number,
 ) {
+  // A photo released after leaving the session has a 0×0 canvas: draw nothing
+  // rather than throw if a late render still holds it.
+  if (src.image instanceof HTMLCanvasElement && (src.image.width === 0 || src.image.height === 0)) return;
   const sr = src.width / src.height;
   const dr = dw / dh;
   let sw = src.width;

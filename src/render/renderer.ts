@@ -1,4 +1,5 @@
 import { fontStack, type Family } from '../lib/fonts';
+import { registerPhotoCache, releaseCanvas } from './photoCaches';
 import { hashString } from '../lib/random';
 import { breakUnits, clusters, dominantScript, type Script } from '../lib/script';
 import { processPhoto } from '../processing/filters';
@@ -44,7 +45,7 @@ const PROBE: Record<Script, string> = {
 };
 
 /** LRU-ish cache of processed photos so typing a caption doesn't re-run pixel filters. */
-const photoCache = new Map<string, HTMLCanvasElement>();
+const photoCache = registerPhotoCache(new Map<string, HTMLCanvasElement>());
 const PHOTO_CACHE_MAX = 48;
 
 /** Ink extents per font+script, measured once (as a fraction of size). */
@@ -313,7 +314,11 @@ export class Renderer {
     if (!img) {
       img = processPhoto(src, pw, ph, t, this.scale, hashString(src.id) ^ (index * 7919));
       photoCache.set(key, img);
-      if (photoCache.size > PHOTO_CACHE_MAX) photoCache.delete(photoCache.keys().next().value!);
+      if (photoCache.size > PHOTO_CACHE_MAX) {
+        const oldest = photoCache.keys().next().value!;
+        releaseCanvas(photoCache.get(oldest)!);
+        photoCache.delete(oldest);
+      }
     } else {
       // Refresh recency.
       photoCache.delete(key);

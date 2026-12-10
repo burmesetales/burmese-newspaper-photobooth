@@ -10,6 +10,8 @@ interface Props {
   flashKey: number;
   shotLabel: string;
   children?: React.ReactNode;
+  /** Camera turned off by the reader: show a notice and a way back on. */
+  off?: { onTurnOn: () => void };
 }
 
 function Corner({ className }: { className: string }) {
@@ -17,7 +19,7 @@ function Corner({ className }: { className: string }) {
 }
 
 /** Live camera preview dressed as a press-camera ground glass. */
-export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, shotLabel, children }: Props) {
+export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, shotLabel, children, off }: Props) {
   const { t, num } = useI18n();
   const live = status === 'live';
   return (
@@ -48,12 +50,23 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
         </div>
       )}
 
-      {(status === 'requesting' || status === 'idle') && (
-        <div className="fade-in absolute inset-0 flex flex-col items-center justify-center gap-3 text-paper">
-          <span className="spinner" aria-hidden="true" />
-          <span className="font-display text-lg leading-relaxed">{t.booth.starting}</span>
-          <span className="text-sm opacity-75">{t.booth.waiting}</span>
+      {off && status === 'idle' ? (
+        <div className="fade-in absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-paper">
+          <span className="font-display text-lg leading-relaxed">{t.booth.offTitle}</span>
+          <span className="max-w-xs text-sm opacity-75">{t.booth.offBody}</span>
+          <button type="button" onClick={off.onTurnOn} className="ui-btn mt-1 h-10 border border-paper/60 px-4 text-paper hover:bg-paper/10">
+            {t.booth.cameraOn}
+          </button>
         </div>
+      ) : (
+        (status === 'requesting' || status === 'idle') && (
+          <div className="fade-in absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-paper">
+            <span className="spinner" aria-hidden="true" />
+            <span className="font-display text-lg leading-relaxed">{t.booth.starting}</span>
+            <span className="text-sm opacity-75">{t.booth.waiting}</span>
+            <span className="max-w-xs text-xs opacity-60">{t.booth.why}</span>
+          </div>
+        )
       )}
       {status === 'paused' && (
         <div className="fade-in absolute inset-0 flex items-center justify-center p-6 text-center text-paper">

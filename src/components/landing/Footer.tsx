@@ -2,7 +2,7 @@ import { useI18n } from '../../i18n';
 import { PUBLICATION } from '../../lib/publication';
 import { Fleuron } from '../ui/Ornament';
 
-export function Footer({ onPrivacy }: { onPrivacy: () => void }) {
+export function Footer({ onPrivacy, onTerms }: { onPrivacy: () => void; onTerms: () => void }) {
   const { t } = useI18n();
   return (
     <footer className="mt-10 pb-10">
@@ -31,7 +31,18 @@ export function Footer({ onPrivacy }: { onPrivacy: () => void }) {
             }}
             className="welcome-link text-ink"
           >
-            {t.privacy.title}
+            {t.privacy.kicker}
+          </a>
+          {' · '}
+          <a
+            href="#/terms"
+            onClick={(e) => {
+              e.preventDefault();
+              onTerms();
+            }}
+            className="welcome-link text-ink"
+          >
+            {t.terms.kicker}
           </a>
         </p>
       </div>

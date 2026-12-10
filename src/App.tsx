@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Booth } from './components/camera/Booth';
 import { Editor } from './components/editor/Editor';
 import { Landing } from './components/landing/Landing';
-import { PrivacyPolicy } from './components/privacy/PrivacyPolicy';
+import { LegalPage } from './components/privacy/LegalPage';
 import { Welcome } from './components/privacy/Welcome';
 import { useI18n } from './i18n';
 import { type Route, useHashRoute } from './lib/useHashRoute';
@@ -22,7 +22,9 @@ export default function App() {
   const policyFrom = useRef<Route>('home');
 
   // An untouched page follows the interface language; edited copy never changes.
-  useEffect(() => followInterface(lang), [lang, followInterface]);
+  useEffect(() => {
+    followInterface(lang);
+  }, [lang, followInterface]);
 
   // The editor needs a full set of photographs; otherwise send people to the booth.
   const needsPhotos = route === 'editor' && !session.complete;
@@ -34,7 +36,9 @@ export default function App() {
     document.title =
       route === 'privacy'
         ? t.meta.titlePrivacy
-        : !welcomed
+        : route === 'terms'
+          ? t.meta.titleTerms
+          : !welcomed
           ? t.meta.titleHome
           : route === 'booth'
             ? t.meta.titleBooth
@@ -43,15 +47,25 @@ export default function App() {
               : t.meta.titleHome;
   }, [route, t, welcomed]);
 
-  const openPolicy = () => {
-    policyFrom.current = route === 'privacy' ? 'home' : route;
-    go('privacy');
+  const isLegal = route === 'privacy' || route === 'terms';
+  const openLegal = (doc: 'privacy' | 'terms') => {
+    if (!isLegal) policyFrom.current = route;
+    go(doc);
   };
+  const openPolicy = () => openLegal('privacy');
+  const openTerms = () => openLegal('terms');
 
   let screen;
   let key: string = route;
-  if (route === 'privacy')
-    screen = <PrivacyPolicy onBack={() => go(policyFrom.current)} onHome={() => go('home')} />;
+  if (route === 'privacy' || route === 'terms')
+    screen = (
+      <LegalPage
+        doc={route}
+        onBack={() => go(policyFrom.current)}
+        onHome={() => go('home')}
+        onOther={() => openLegal(route === 'privacy' ? 'terms' : 'privacy')}
+      />
+    );
   else if (!welcomed) {
     key = 'welcome';
     screen = (
@@ -64,6 +78,7 @@ export default function App() {
           else window.scrollTo({ top: 0 });
         }}
         onPolicy={openPolicy}
+        onTerms={openTerms}
       />
     );
   } else if (route === 'booth') screen = <Booth session={session} onDone={() => go('editor')} onHome={() => go('home')} />;
@@ -80,7 +95,7 @@ export default function App() {
         }}
       />
     );
-  else screen = <Landing onStart={() => go('booth')} onHome={() => go('home')} onPrivacy={openPolicy} />;
+  else screen = <Landing onStart={() => go('booth')} onHome={() => go('home')} onPrivacy={openPolicy} onTerms={openTerms} />;
 
   // Keyed by screen only: a language change never remounts a screen.
   return (
