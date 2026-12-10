@@ -36,37 +36,3 @@ export function formatMyanmarDate(date = new Date()): string {
 export function formatMyanmarDateShort(date = new Date()): string {
   return `${toMyanmarDigits(date.getDate())} ${MY_MONTHS[date.getMonth()]} ${toMyanmarDigits(date.getFullYear())}`;
 }
-
-type Segmenter = { segment(input: string): Iterable<{ segment: string }> };
-
-let wordSegmenter: Segmenter | null | undefined;
-let graphemeSegmenter: Segmenter | null | undefined;
-
-function getSegmenter(granularity: 'word' | 'grapheme'): Segmenter | null {
-  const Ctor = (Intl as unknown as { Segmenter?: new (l: string, o: object) => Segmenter }).Segmenter;
-  if (!Ctor) return null;
-  if (granularity === 'word') {
-    if (wordSegmenter === undefined) wordSegmenter = new Ctor('my', { granularity: 'word' });
-    return wordSegmenter;
-  }
-  if (graphemeSegmenter === undefined) graphemeSegmenter = new Ctor('my', { granularity: 'grapheme' });
-  return graphemeSegmenter;
-}
-
-/**
- * Break text into units at which a line may wrap. Burmese rarely uses
- * spaces between words, so we lean on ICU word segmentation where the
- * browser provides it (it ships a Burmese dictionary) and fall back to
- * grapheme clusters — never splitting a stacked consonant or vowel sign.
- */
-export function breakUnits(text: string): string[] {
-  const seg = getSegmenter('word');
-  if (seg) return Array.from(seg.segment(text), (s) => s.segment);
-  return text.split(/(\s+)/).filter(Boolean);
-}
-
-export function graphemes(text: string): string[] {
-  const seg = getSegmenter('grapheme');
-  if (seg) return Array.from(seg.segment(text), (s) => s.segment);
-  return Array.from(text);
-}

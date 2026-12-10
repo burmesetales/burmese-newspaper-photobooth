@@ -1,11 +1,11 @@
-import { FONT } from '../lib/fonts';
-import { breakUnits, graphemes } from '../lib/myanmar';
+import { fontStack, type Family } from '../lib/fonts';
 import { hashString } from '../lib/random';
+import { breakUnits, clusters, dominantScript, type Script } from '../lib/script';
 import { processPhoto } from '../processing/filters';
 import { drawPaper } from '../processing/paper';
 import type { PaperStock, PhotoSource, Rect, Treatment } from './types';
 
-export type Family = keyof typeof FONT;
+export type { Family };
 
 export interface TextStyle {
   family: Family;
@@ -14,20 +14,41 @@ export interface TextStyle {
   italic?: boolean;
   color?: string;
   align?: 'left' | 'center' | 'right';
-  /** Multiple of font size. Myanmar needs ~1.7 to keep stacked marks apart. */
+  /**
+   * Leading as a multiple of size. Optional: by default it is chosen from
+   * the script of the text, and it is never allowed below the measured ink
+   * height of that script, so stacked Burmese marks cannot collide.
+   */
   lineHeight?: number;
   maxLines?: number;
 }
 
 const INK = '#1b1813';
 
-/** Where the alphabetic baseline sits below the top of a line, as a fraction of size. */
-const ASCENT: Record<Family, number> = { display: 1.12, body: 1.08, latin: 0.84 };
-const DEFAULT_LH: Record<Family, number> = { display: 1.62, body: 1.72, latin: 1.22 };
+/** Comfortable leading per script and family (multiples of font size). */
+const LEADING: Record<Script, Record<Family, number>> = {
+  myanmar: { display: 1.55, body: 1.78, latin: 1.7 },
+  cjk: { display: 1.38, body: 1.72, latin: 1.5 },
+  latin: { display: 1.14, body: 1.42, latin: 1.24 },
+};
+
+/**
+ * Probe strings holding each script's tallest and deepest marks: stacked
+ * consonants, medials and lower vowels for Burmese; accents and descenders
+ * for Latin (incl. German capitals with umlauts); brackets for Japanese.
+ */
+const PROBE: Record<Script, string> = {
+  myanmar: 'ကြွှေ့ ညှို့ ဤ ဿ ဗုဒ္ဓ ကျွန်ုပ် သင်္ချိုင်း ÄÉgjpq',
+  cjk: '国「あ」アjgÄ',
+  latin: 'ÄÉÖÅgjpqyß',
+};
 
 /** LRU-ish cache of processed photos so typing a caption doesn't re-run pixel filters. */
 const photoCache = new Map<string, HTMLCanvasElement>();
 const PHOTO_CACHE_MAX = 48;
+
+/** Ink extents per font+script, measured once (as a fraction of size). */
+const metricCache = new Map<string, { ascent: number; descent: number }>();
 
 /**
  * Thin drawing layer over a 2D context. Everything is specified in layout
@@ -51,18 +72,49 @@ export class Renderer {
     drawPaper(this.ctx, this.W, this.H, stock);
   }
 
-  font(s: TextStyle) {
-    return `${s.italic ? 'italic ' : ''}${s.weight ?? 400} ${s.size}px ${FONT[s.family]}`;
+  /** CSS font for `text`: the stack follows the text's script; Burmese and Japanese are never slanted. */
+  font(s: TextStyle, text: string) {
+    const script = dominantScript(text);
+    const italic = s.italic && script === 'latin';
+    return `${italic ? 'italic ' : ''}${s.weight ?? 400} ${s.size}px ${fontStack(s.family, script)}`;
   }
 
   measure(text: string, s: TextStyle) {
-    this.ctx.font = this.font(s);
+    this.ctx.font = this.font(s, text);
     return this.ctx.measureText(text).width;
   }
 
-  /** Wrap text to lines no wider than `maxWidth`, breaking at word/grapheme boundaries. */
+  /** Measured ascent/descent for this style and script, in layout units. */
+  metrics(s: TextStyle, script: Script) {
+    const key = `${s.family}|${s.weight ?? 400}|${s.italic ? 'i' : ''}|${script}`;
+    let m = metricCache.get(key);
+    if (!m) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.font = `${s.italic && script === 'latin' ? 'italic ' : ''}${s.weight ?? 400} 100px ${fontStack(s.family, script)}`;
+      const tm = ctx.measureText(PROBE[script]);
+      ctx.restore();
+      // Older engines lack bounding boxes; fall back to generous constants.
+      const asc = tm.actualBoundingBoxAscent || (script === 'myanmar' ? 112 : 90);
+      const desc = tm.actualBoundingBoxDescent || (script === 'myanmar' ? 50 : 24);
+      m = { ascent: asc / 100, descent: desc / 100 };
+      // Only cache once the faces are really in use (a fallback font measures differently).
+      if (tm.actualBoundingBoxAscent) metricCache.set(key, m);
+    }
+    return { ascent: m.ascent * s.size, descent: m.descent * s.size };
+  }
+
+  /** Line box height for `text` in this style: script leading, floored at the measured ink height. */
+  lineHeight(s: TextStyle, text = '') {
+    const script = dominantScript(text);
+    const { ascent, descent } = this.metrics(s, script);
+    const wanted = (s.lineHeight ?? LEADING[script][s.family]) * s.size;
+    return Math.max(wanted, (ascent + descent) * 1.04);
+  }
+
+  /** Wrap text to lines no wider than `maxWidth`, breaking at word boundaries and never inside a syllable. */
   wrap(text: string, maxWidth: number, s: TextStyle): string[] {
-    this.ctx.font = this.font(s);
+    this.ctx.font = this.font(s, text);
     const m = (t: string) => this.ctx.measureText(t).width;
     const lines: string[] = [];
     for (const para of text.split('\n')) {
@@ -75,10 +127,10 @@ export class Renderer {
         }
         if (line.trim()) lines.push(line.trimEnd());
         line = unit.trimStart();
-        // A single unit wider than the column: split by grapheme clusters.
+        // A single unit wider than the column: split by syllable clusters.
         if (m(line) > maxWidth) {
           let chunk = '';
-          for (const g of graphemes(line)) {
+          for (const g of clusters(line)) {
             if (m(chunk + g) > maxWidth && chunk) {
               lines.push(chunk);
               chunk = g;
@@ -92,27 +144,33 @@ export class Renderer {
     return lines;
   }
 
-  lineHeight(s: TextStyle) {
-    return (s.lineHeight ?? DEFAULT_LH[s.family]) * s.size;
-  }
-
-  /** Draw wrapped text with its first line's top at `y`. Returns the height consumed. */
-  text(text: string, x: number, y: number, maxWidth: number, s: TextStyle): number {
-    const ctx = this.ctx;
+  /** Wrap, then cut to `maxLines` with an ellipsis that never splits a cluster. */
+  private layout(text: string, maxWidth: number, s: TextStyle) {
     let lines = this.wrap(text, maxWidth, s);
     if (s.maxLines && lines.length > s.maxLines) {
       lines = lines.slice(0, s.maxLines);
-      let last = lines[s.maxLines - 1];
-      while (last && this.measure(last + '…', s) > maxWidth) last = graphemes(last).slice(0, -1).join('');
-      lines[s.maxLines - 1] = last + '…';
+      let last = clusters(lines[s.maxLines - 1]);
+      while (last.length && this.measure(last.join('') + '…', s) > maxWidth) last = last.slice(0, -1);
+      lines[s.maxLines - 1] = last.join('').trimEnd() + '…';
     }
-    ctx.font = this.font(s);
+    return lines;
+  }
+
+  /** Draw wrapped text with its first line box's top at `y`. Returns the height consumed. */
+  text(text: string, x: number, y: number, maxWidth: number, s: TextStyle): number {
+    const ctx = this.ctx;
+    const lines = this.layout(text, maxWidth, s);
+    const script = dominantScript(text);
+    const lh = this.lineHeight(s, text);
+    const { ascent, descent } = this.metrics(s, script);
+    // Centre the ink inside each line box so mixed scripts share one optical baseline grid.
+    const baseline = (lh - (ascent + descent)) / 2 + ascent;
+    ctx.font = this.font(s, text);
     ctx.fillStyle = s.color ?? INK;
     const align = s.align ?? 'left';
     ctx.textAlign = align;
     const ax = align === 'center' ? x + maxWidth / 2 : align === 'right' ? x + maxWidth : x;
-    const lh = this.lineHeight(s);
-    lines.forEach((line, i) => ctx.fillText(line, ax, y + ASCENT[s.family] * s.size + i * lh));
+    lines.forEach((line, i) => ctx.fillText(line, ax, y + baseline + i * lh));
     ctx.textAlign = 'left';
     return lines.length * lh;
   }
@@ -120,7 +178,25 @@ export class Renderer {
   /** Height `text()` would use, without drawing. */
   textHeight(text: string, maxWidth: number, s: TextStyle) {
     const n = Math.min(this.wrap(text, maxWidth, s).length, s.maxLines ?? Infinity);
-    return n * this.lineHeight(s);
+    return n * this.lineHeight(s, text);
+  }
+
+  /**
+   * Largest size (≤ s.size, ≥ s.size × minScale) at which `text` sets in at
+   * most `maxLines` lines and within `maxHeight`. Headlines are set to fit
+   * the way a compositor would — but only within a modest range, so long
+   * copy is never shrunk into illegibility; past that it is truncated.
+   */
+  fitBlock(text: string, maxWidth: number, maxHeight: number, s: TextStyle, minScale = 0.7): TextStyle {
+    const min = Math.max(8, Math.floor(s.size * minScale));
+    for (let size = s.size; size >= min; size -= Math.max(1, Math.round(s.size / 40))) {
+      const st = { ...s, size };
+      const n = this.wrap(text, maxWidth, st).length;
+      if ((!s.maxLines || n <= s.maxLines) && n * this.lineHeight(st, text) <= maxHeight + 0.5) return st;
+    }
+    const st = { ...s, size: min };
+    const fitLines = Math.max(1, Math.floor(maxHeight / this.lineHeight(st, text)));
+    return { ...st, maxLines: Math.min(s.maxLines ?? fitLines, fitLines) };
   }
 
   /** Largest size (≤ max) at which `text` fits on one line in `maxWidth`. */
@@ -130,7 +206,7 @@ export class Renderer {
     return size;
   }
 
-  /** Text that must stay on a single line: shrinks to fit. */
+  /** Text that must stay on a single line (folios, labels): shrinks to fit. */
   line(text: string, x: number, y: number, maxWidth: number, s: TextStyle) {
     const size = this.fitSize(text, maxWidth, s, s.size);
     return this.text(text, x, y, maxWidth + 1, { ...s, size, maxLines: 1 });
@@ -168,7 +244,6 @@ export class Renderer {
     ctx.fillStyle = INK;
     this.hrule(cx - half, cx - size * 3.2, cy - 0.6, 1.2);
     this.hrule(cx + size * 3.2, cx + half, cy - 0.6, 1.2);
-    // Central lozenge
     ctx.beginPath();
     ctx.moveTo(cx, cy - size);
     ctx.lineTo(cx + size, cy);
@@ -181,7 +256,6 @@ export class Renderer {
     ctx.arc(cx, cy, size * 0.32, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = INK;
-    // Pearls
     for (const dx of [-1, 1]) {
       ctx.beginPath();
       ctx.arc(cx + dx * size * 1.85, cy, size * 0.32, 0, Math.PI * 2);
@@ -234,12 +308,16 @@ export class Renderer {
     const pw = Math.max(1, Math.round(r.w * this.scale));
     const ph = Math.max(1, Math.round(r.h * this.scale));
     const t = this.treatment;
-    const key = `${src.id}|${pw}x${ph}|${t.tone}|${t.grain.toFixed(2)}|${t.halftone}|${index}`;
+    const key = `${src.id}|${pw}x${ph}|${t.filter}|${t.grain.toFixed(2)}|${index}`;
     let img = photoCache.get(key);
     if (!img) {
       img = processPhoto(src, pw, ph, t, this.scale, hashString(src.id) ^ (index * 7919));
       photoCache.set(key, img);
       if (photoCache.size > PHOTO_CACHE_MAX) photoCache.delete(photoCache.keys().next().value!);
+    } else {
+      // Refresh recency.
+      photoCache.delete(key);
+      photoCache.set(key, img);
     }
     ctx.save();
     if (shape === 'oval') {

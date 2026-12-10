@@ -1,11 +1,13 @@
-export function Section({ titleMy, titleEn, children, id }: { titleMy: string; titleEn: string; children: React.ReactNode; id: string }) {
+export function Section({ title, children, id, aside }: { title: string; children: React.ReactNode; id: string; aside?: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="border-t-2 border-ink pt-2 pb-5">
-      <h2 id={id} className="flex items-baseline justify-between gap-2">
-        <span className="my font-display text-lg font-bold">{titleMy}</span>
-        <span className="kicker text-ink-mute">{titleEn}</span>
-      </h2>
-      <div className="mt-2">{children}</div>
+    <section aria-labelledby={id} className="py-4 first:pt-1">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+        <h2 id={id} className="font-display text-[1.05rem] leading-[1.6] font-bold">
+          {title}
+        </h2>
+        {aside}
+      </div>
+      {children}
     </section>
   );
 }

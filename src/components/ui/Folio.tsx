@@ -1,16 +1,15 @@
-import { PUBLICATION } from '../../lib/publication';
+import { useI18n } from '../../i18n';
 
-/** Volume · edition · price strip at the very top of the page. (The date lives in the masthead ear.) */
-export function Folio({ compact = false }: { compact?: boolean }) {
+/** Volume · edition · city & price strip at the very top of the front page. */
+export function Folio() {
+  const { t } = useI18n();
   return (
-    <div className="rule-thin border-b border-ink">
-      <div className={`my flex items-center justify-between gap-3 px-1 ${compact ? 'py-0.5 text-[0.7rem]' : 'py-1 text-xs sm:text-[0.8rem]'} text-ink-soft`}>
+    <div className="border-b border-ink">
+      <div className="flex items-center justify-between gap-3 px-1 py-1 text-xs text-ink-soft sm:text-[0.8rem]">
+        <span className="whitespace-nowrap">{t.landing.folioVolume}</span>
+        <span className="hidden truncate text-ink sm:block">{t.landing.folioSpecial}</span>
         <span className="whitespace-nowrap">
-          {PUBLICATION.volume} · {PUBLICATION.issue}
-        </span>
-        <span className="hidden truncate text-ink sm:block">ဓာတ်ပုံ အထူးထုတ် · <span className="font-latin italic">Portrait Edition</span></span>
-        <span className="whitespace-nowrap">
-          {PUBLICATION.city} · {PUBLICATION.price}
+          {t.landing.folioCity} · {t.landing.folioPrice}
         </span>
       </div>
     </div>

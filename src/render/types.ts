@@ -1,12 +1,13 @@
-export type Tone = 'original' | 'bw' | 'sepia';
+import type { Lang } from '../i18n';
+import type { FilterId } from '../processing/filters';
+
 export type PaperStock = 'ivory' | 'aged';
 export type TemplateId = 'front-page' | 'strip' | 'broadsheet' | 'society';
 
 export interface Treatment {
-  tone: Tone;
+  filter: FilterId;
   /** 0 – 1 */
   grain: number;
-  halftone: boolean;
 }
 
 export interface EditionText {
@@ -24,6 +25,8 @@ export interface PhotoSource {
   image: CanvasImageSource;
   width: number;
   height: number;
+  /** Capture time, used by filters that imprint a date. */
+  takenAt?: number;
 }
 
 export interface Composition {
@@ -32,6 +35,8 @@ export interface Composition {
   text: EditionText;
   treatment: Treatment;
   paper: PaperStock;
+  /** Language of the printed page furniture (not of the user's own words). */
+  lang: Lang;
 }
 
 export interface Rect {

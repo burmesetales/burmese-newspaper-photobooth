@@ -12,7 +12,9 @@
     "dev:phone": "vite --mode phone"
   },
   "dependencies": {
+    "@fontsource/noto-sans-jp": "^5.3.2",
     "@fontsource/noto-sans-myanmar": "^5.3.0",
+    "@fontsource/noto-serif-jp": "^5.3.2",
     "@fontsource/noto-serif-myanmar": "^5.3.0",
     "@fontsource/old-standard-tt": "^5.3.0",
     "react": "^18.3.1",

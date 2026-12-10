@@ -1,26 +1,27 @@
+import { useI18n } from '../../i18n';
 import { PUBLICATION } from '../../lib/publication';
 import { Fleuron } from '../ui/Ornament';
 
 export function Footer() {
+  const { t } = useI18n();
   return (
-    <footer className="mt-10 pb-8">
+    <footer className="mt-10 pb-10">
       <div className="flex h-[9px] flex-col justify-center border-y border-ink" aria-hidden="true">
         <div className="h-[3px] bg-ink" />
       </div>
-      <div className="grid gap-4 py-4 text-xs text-ink-soft sm:grid-cols-3">
-        <p className="my">
-          {PUBLICATION.nameMy} · {PUBLICATION.city}
+      <div className="grid gap-4 py-5 text-[0.78rem] leading-relaxed text-ink-soft sm:grid-cols-3">
+        <p>
+          <span lang="my">{PUBLICATION.nameMy}</span> · {t.landing.folioCity}
           <br />
-          ပုံနှိပ်ထုတ်ဝေသူ — သင့်ဘရောက်ဇာ
+          {t.landing.footerPublisher}
         </p>
-        <p className="flex items-center justify-center gap-2 font-latin italic sm:text-center">
-          <Fleuron className="text-ink" /> No photographs were uploaded in the making of this edition.{' '}
-          <Fleuron className="text-ink" />
+        <p className="flex items-start justify-center gap-2 sm:text-center">
+          <Fleuron className="mt-1 shrink-0 text-ink" /> <span>{t.landing.footerNote}</span>
         </p>
-        <p className="font-latin sm:text-right">
-          Registered at no post office · Est. MMXXVI
+        <p className="sm:text-right">
+          {t.landing.footerEst}
           <br />
-          Set in Noto Serif &amp; Sans Myanmar
+          {t.landing.footerType}
         </p>
       </div>
     </footer>

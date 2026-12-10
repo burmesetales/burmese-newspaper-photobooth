@@ -10,14 +10,27 @@ const URL =
 const REFRESH_MS = 15 * 60_000;
 const TIMEOUT_MS = 10_000;
 
+export type Condition =
+  | 'clear'
+  | 'mainlyClear'
+  | 'partly'
+  | 'overcast'
+  | 'fog'
+  | 'drizzle'
+  | 'lightRain'
+  | 'rain'
+  | 'heavyRain'
+  | 'storm'
+  | 'cloudy';
+
 export type Sky = 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'storm';
 
 export interface Weather {
   tempC: number;
   sky: Sky;
   isDay: boolean;
-  conditionMy: string;
-  conditionEn: string;
+  /** Key into the localised `weather` messages. */
+  condition: Condition;
   /** Local Yangon observation time, "HH:MM" */
   observedAt: string;
 }
@@ -25,18 +38,18 @@ export interface Weather {
 export type WeatherState = { status: 'loading' } | { status: 'unavailable' } | { status: 'ready'; data: Weather };
 
 /** WMO weather code → our sky symbol and wording. */
-function describe(code: number): Pick<Weather, 'sky' | 'conditionMy' | 'conditionEn'> {
-  if (code === 0) return { sky: 'clear', conditionMy: 'ကောင်းကင် ကြည်လင်', conditionEn: 'Clear skies' };
-  if (code === 1) return { sky: 'partly', conditionMy: 'အများအားဖြင့် ကြည်လင်', conditionEn: 'Mainly clear' };
-  if (code === 2) return { sky: 'partly', conditionMy: 'တိမ်အသင့်အတင့်', conditionEn: 'Partly cloudy' };
-  if (code === 3) return { sky: 'cloudy', conditionMy: 'တိမ်ထူ', conditionEn: 'Overcast' };
-  if (code === 45 || code === 48) return { sky: 'fog', conditionMy: 'မြူဆိုင်း', conditionEn: 'Fog' };
-  if (code >= 51 && code <= 57) return { sky: 'drizzle', conditionMy: 'မိုးဖွဲဖွဲ', conditionEn: 'Drizzle' };
-  if (code === 61 || code === 80) return { sky: 'rain', conditionMy: 'မိုးအနည်းငယ်', conditionEn: 'Light rain' };
-  if (code === 63 || code === 66 || code === 81) return { sky: 'rain', conditionMy: 'မိုးရွာ', conditionEn: 'Rain' };
-  if (code === 65 || code === 67 || code === 82) return { sky: 'rain', conditionMy: 'မိုးသည်း', conditionEn: 'Heavy rain' };
-  if (code >= 95) return { sky: 'storm', conditionMy: 'မိုးကြိုးမုန်တိုင်း', conditionEn: 'Thunderstorm' };
-  return { sky: 'cloudy', conditionMy: 'တိမ်ထူ', conditionEn: 'Cloudy' };
+function describe(code: number): Pick<Weather, 'sky' | 'condition'> {
+  if (code === 0) return { sky: 'clear', condition: 'clear' };
+  if (code === 1) return { sky: 'partly', condition: 'mainlyClear' };
+  if (code === 2) return { sky: 'partly', condition: 'partly' };
+  if (code === 3) return { sky: 'cloudy', condition: 'overcast' };
+  if (code === 45 || code === 48) return { sky: 'fog', condition: 'fog' };
+  if (code >= 51 && code <= 57) return { sky: 'drizzle', condition: 'drizzle' };
+  if (code === 61 || code === 80) return { sky: 'rain', condition: 'lightRain' };
+  if (code === 63 || code === 66 || code === 81) return { sky: 'rain', condition: 'rain' };
+  if (code === 65 || code === 67 || code === 82) return { sky: 'rain', condition: 'heavyRain' };
+  if (code >= 95) return { sky: 'storm', condition: 'storm' };
+  return { sky: 'cloudy', condition: 'cloudy' };
 }
 
 async function fetchWeather(signal: AbortSignal): Promise<Weather> {

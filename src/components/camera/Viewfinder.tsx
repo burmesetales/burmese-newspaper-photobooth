@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { CameraStatus } from '../../camera/useCamera';
-import { toMyanmarDigits } from '../../lib/myanmar';
+import { useI18n } from '../../i18n';
 
 interface Props {
   videoRef: RefObject<HTMLVideoElement>;
@@ -18,6 +18,8 @@ function Corner({ className }: { className: string }) {
 
 /** Live camera preview dressed as a press-camera ground glass. */
 export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, shotLabel, children }: Props) {
+  const { t, num } = useI18n();
+  const live = status === 'live';
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink">
       <video
@@ -25,8 +27,8 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
         playsInline
         muted
         autoPlay
-        aria-label="Live camera preview"
-        className="h-full w-full object-contain"
+        aria-label={t.booth.livePreview}
+        className={`h-full w-full object-contain transition-opacity duration-500 ${live ? 'opacity-100' : 'opacity-0'}`}
         style={{ transform: mirrored ? 'scaleX(-1)' : undefined }}
       />
 
@@ -40,35 +42,36 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
         <span className="absolute top-1/2 left-1/2 h-8 w-px -translate-y-1/2 bg-paper/50" />
       </div>
 
-      {status === 'live' && (
-        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-ink/70 px-3 py-0.5 sm:top-5">
-          <span className="my text-sm text-paper">{shotLabel}</span>
+      {live && (
+        <div className="fade-in pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:top-5">
+          <span className="text-sm leading-relaxed whitespace-nowrap text-paper">{shotLabel}</span>
         </div>
       )}
 
       {(status === 'requesting' || status === 'idle') && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-paper">
-          <span className="my font-display text-xl">ကင်မရာ ဖွင့်နေသည်…</span>
-          <span className="font-latin text-sm italic opacity-80">Waiting for camera permission</span>
+        <div className="fade-in absolute inset-0 flex flex-col items-center justify-center gap-3 text-paper">
+          <span className="spinner" aria-hidden="true" />
+          <span className="font-display text-lg leading-relaxed">{t.booth.starting}</span>
+          <span className="text-sm opacity-75">{t.booth.waiting}</span>
         </div>
       )}
       {status === 'paused' && (
-        <div className="absolute inset-0 flex items-center justify-center text-paper">
-          <span className="font-latin italic">Camera paused while this tab was hidden.</span>
+        <div className="fade-in absolute inset-0 flex items-center justify-center p-6 text-center text-paper">
+          <span>{t.booth.paused}</span>
         </div>
       )}
 
       <div aria-live="assertive" aria-atomic="true" className="sr-only">
-        {countdown !== null && countdown > 0 ? `${countdown}` : ''}
+        {countdown !== null && countdown > 0 ? num(countdown) : ''}
       </div>
       {countdown !== null && countdown > 0 && (
         <div key={`count-${countdown}`} className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="animate-count flex flex-col items-center text-paper drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
-            <span className="font-display font-black leading-none" style={{ fontSize: 'clamp(6rem, 22vmin, 14rem)' }}>
-              {toMyanmarDigits(countdown)}
-            </span>
-            <span className="font-latin text-2xl italic">{countdown}</span>
-          </div>
+          <span
+            className="animate-count font-display leading-[1.4] font-black text-paper drop-shadow-[0_4px_16px_rgba(0,0,0,0.55)]"
+            style={{ fontSize: 'clamp(6rem, 24vmin, 15rem)' }}
+          >
+            {num(countdown)}
+          </span>
         </div>
       )}
       {flashKey > 0 && <div key={`flash-${flashKey}`} className="animate-flash pointer-events-none absolute inset-0 bg-paper-light" />}

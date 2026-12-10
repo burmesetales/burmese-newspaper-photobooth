@@ -1,26 +1,21 @@
-import { formatMyanmarDate } from '../lib/myanmar';
+import type { Lang } from '../i18n';
+import { PAGE } from '../i18n/page';
 import { PUBLICATION } from '../lib/publication';
 import type { EditionText, PaperStock, TemplateId, Treatment } from '../render/types';
 
-export const DEFAULT_CAPTIONS = [
-  'ပထမ အခိုက်အတန့်',
-  'ဒုတိယ အခိုက်အတန့်',
-  'တတိယ အခိုက်အတန့်',
-  'စတုတ္ထ အခိုက်အတန့်',
-];
-
-export function defaultEditionText(): EditionText {
+/** Default page copy in a page language (used until the reader writes their own). */
+export function defaultEditionText(lang: Lang, date = new Date()): EditionText {
+  const d = PAGE[lang].defaults;
   return {
     masthead: PUBLICATION.nameMy,
-    headline: 'ယနေ့ အထူးသတင်း — ပြုံးရွှင်သော မျက်နှာများ',
-    subhead: 'ပုံရိပ် daily ဓာတ်ပုံခန်းတွင် အမှတ်တရ မှတ်တမ်းတင်',
-    story:
-      'ဤဓာတ်ပုံများကို ယနေ့ ပုံရိပ် daily ဓာတ်ပုံခန်းတွင် ရိုက်ကူးခဲ့သည်။ ပြုံးရွှင်သော မျက်နှာများနှင့် အမှတ်တရ အခိုက်အတန့်များကို ရှေးဟောင်း သတင်းစာ ပုံစံဖြင့် မှတ်တမ်းတင်ထားပါသည်။ ဓာတ်ပုံများကို မည်သည့် ဆာဗာသို့မျှ မပို့ဘဲ သင့်စက်ထဲတွင်သာ ပုံနှိပ်ထုတ်ဝေထားပါသည်။',
-    date: formatMyanmarDate(),
-    captions: [...DEFAULT_CAPTIONS],
+    headline: d.headline,
+    subhead: d.subhead,
+    story: d.story,
+    date: PAGE[lang].formatDate(date),
+    captions: [...d.captions],
   };
 }
 
-export const DEFAULT_TREATMENT: Treatment = { tone: 'bw', grain: 0.35, halftone: false };
+export const DEFAULT_TREATMENT: Treatment = { filter: 'bw', grain: 0.28 };
 export const DEFAULT_PAPER: PaperStock = 'ivory';
 export const DEFAULT_TEMPLATE: TemplateId = 'front-page';

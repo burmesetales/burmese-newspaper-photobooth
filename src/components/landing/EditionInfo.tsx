@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react';
-import { toMyanmarDigits } from '../../lib/myanmar';
+import { useI18n } from '../../i18n';
+import { myanmarDay, myanmarYear } from '../../i18n/calendar';
 import { useYangonWeather } from '../../lib/useYangonWeather';
-import {
-  gregorianDayMy,
-  gregorianYearMy,
-  msUntilYangonMidnight,
-  myanmarDayMy,
-  myanmarYearMy,
-  weekdayMy,
-  yangonEdition,
-} from '../../lib/yangonDate';
+import { gregorianDayMy, gregorianYearMy, msUntilYangonMidnight, weekdayMy, YANGON_TZ, yangonEdition } from '../../lib/yangonDate';
 import { WeatherSymbol } from './WeatherSymbol';
 
 /** Today in Yangon, rolled over at Yangon midnight. */
@@ -35,63 +28,65 @@ function useYangonEdition() {
   return ed;
 }
 
+const LOCALE = { en: 'en-GB', de: 'de-DE', ja: 'ja-JP' } as const;
+
 function DateBlock() {
+  const { lang, t } = useI18n();
   const { civil, myanmar } = useYangonEdition();
   const iso = `${civil.year}-${String(civil.month).padStart(2, '0')}-${String(civil.day).padStart(2, '0')}`;
+  let weekday: string;
+  let rest: string;
+  if (lang === 'my') {
+    weekday = weekdayMy(civil);
+    rest = `${gregorianYearMy(civil)} ${gregorianDayMy(civil)}`;
+  } else {
+    // Noon UTC on the Yangon civil date is the same calendar day in Yangon.
+    const at = new Date(Date.UTC(civil.year, civil.month - 1, civil.day, 12));
+    weekday = new Intl.DateTimeFormat(LOCALE[lang], { weekday: 'long', timeZone: YANGON_TZ }).format(at);
+    rest = new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: YANGON_TZ }).format(at);
+  }
   return (
     <div className="min-w-0">
-      <p className="kicker text-[0.6rem] text-ink-mute">Yangon · <span className="my">ယနေ့</span></p>
-      <time dateTime={iso} className="my block text-[0.82rem] leading-[1.75] font-semibold text-ink">
-        {weekdayMy(civil)}
+      <p className="ear-label">{t.landing.dateLabel}</p>
+      <time dateTime={iso} className="block text-[0.86rem] leading-[1.7] font-semibold text-ink">
+        {weekday}
         <br />
-        <span className="whitespace-nowrap">{gregorianYearMy(civil)}</span>{' '}
-        <span className="whitespace-nowrap">{gregorianDayMy(civil)}</span>
+        <span className="text-balance">{rest}</span>
       </time>
-      <p className="my mt-0.5 border-t border-dotted border-ink/50 pt-0.5 text-[0.76rem] leading-[1.75] text-ink-soft">
-        {myanmarYearMy(myanmar)}
+      <p className="mt-1 border-t border-dotted border-ink/50 pt-1 text-[0.76rem] leading-[1.7] text-ink-soft">
+        <span className="sr-only">{t.landing.myanmarCalendar}: </span>
+        {myanmarYear(myanmar, lang)}
         <br />
-        <span className="whitespace-nowrap">{myanmarDayMy(myanmar)}</span>
+        {myanmarDay(myanmar, lang)}
       </p>
     </div>
   );
 }
 
 function WeatherBlock() {
+  const { t, num } = useI18n();
   const w = useYangonWeather();
   return (
     <div className="min-w-0" aria-live="polite">
-      <p className="kicker text-[0.6rem] text-ink-mute">Weather · <span className="my">မိုးလေဝသ</span></p>
+      <p className="ear-label">{t.landing.weatherLabel}</p>
       {w.status === 'ready' ? (
-        <>
+        <div className="fade-in">
           <div className="flex items-center gap-2">
             <WeatherSymbol sky={w.data.sky} isDay={w.data.isDay} className="ink-icon h-8 w-8 shrink-0 text-ink" />
             <p className="font-display text-[1.6rem] leading-[1.5] font-black text-ink">
-              {toMyanmarDigits(Math.round(w.data.tempC))}°
-              <span className="ml-0.5 font-latin text-xs font-bold align-top">C</span>
+              {num(Math.round(w.data.tempC))}°<span className="ml-0.5 align-top font-latin text-xs font-bold">C</span>
             </p>
           </div>
-          <p className="my text-[0.8rem] leading-[1.7] font-semibold">{w.data.conditionMy}</p>
-          <p className="font-latin text-[0.72rem] leading-snug italic text-ink-mute">
-            {w.data.conditionEn}
-            {w.data.observedAt && <> · reported {w.data.observedAt} MMT</>}
-          </p>
-        </>
-      ) : w.status === 'loading' ? (
-        <div className="flex items-center gap-2 text-ink-mute">
-          <WeatherSymbol sky="pending" className="h-8 w-8 shrink-0 animate-wire" />
-          <p className="font-latin text-[0.76rem] leading-snug italic">
-            <span className="my not-italic">သတင်းစောင့်နေဆဲ…</span>
-            <br />
-            Awaiting the wire
-          </p>
+          <p className="text-[0.82rem] leading-[1.6] font-semibold">{t.weather[w.data.condition]}</p>
+          {w.data.observedAt && (
+            <p className="text-[0.72rem] leading-snug text-ink-mute">{t.landing.weatherReported(w.data.observedAt)}</p>
+          )}
         </div>
       ) : (
         <div className="flex items-center gap-2 text-ink-mute">
-          <WeatherSymbol sky="pending" className="h-8 w-8 shrink-0" />
-          <p className="font-latin text-[0.76rem] leading-snug italic">
-            <span className="my not-italic">ယနေ့ သတင်း မရရှိပါ</span>
-            <br />
-            Report unavailable
+          <WeatherSymbol sky="pending" className={`h-8 w-8 shrink-0 ${w.status === 'loading' ? 'animate-wire' : ''}`} />
+          <p className="text-[0.78rem] leading-snug">
+            {w.status === 'loading' ? t.landing.weatherWaiting : t.landing.weatherUnavailable}
           </p>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { canvasToBlob, downloadBlob, timestampSlug } from '../../lib/download';
-import { toMyanmarDigits } from '../../lib/myanmar';
 import { hashString } from '../../lib/random';
 import { processFullPhoto } from '../../processing/filters';
 import { renderForExport } from '../../render/compose';
@@ -21,6 +21,7 @@ type Rendered = { blob: Blob; url: string; w: number; h: number };
  * and downloads the same bytes — so the preview is the file.
  */
 export function ExportDialog({ open, composition, photos, onClose }: Props) {
+  const { t, num } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [rendered, setRendered] = useState<Rendered | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,36 +42,35 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
     setRendered(null);
     setError(null);
     slug.current = timestampSlug();
-    // Yield a frame so the dialog paints its "printing" state first.
-    const t = setTimeout(async () => {
+    // Yield so the dialog paints its "printing" state first.
+    const id = setTimeout(async () => {
       try {
         const canvas = await renderForExport(composition);
         const blob = await canvasToBlob(canvas, 'image/png');
-        if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setRendered({ blob, url, w: canvas.width, h: canvas.height });
+        const { width: w, height: h } = canvas;
         // Release the big backing store promptly.
         canvas.width = canvas.height = 0;
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setRendered({ blob, url, w, h });
       } catch (e) {
         if (!cancelled) setError((e as Error).message);
       }
-    }, 30);
+    }, 60);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(id);
       if (url) URL.revokeObjectURL(url);
     };
   }, [open, composition]);
 
-  const downloadPhoto = async (i: number, treated: boolean) => {
+  const downloadPhoto = async (i: number, filtered: boolean) => {
     setBusyPhoto(i);
     try {
       const src = photos[i];
-      const canvas = treated
-        ? processFullPhoto(src, composition.treatment, hashString(src.id) ^ (i * 7919))
-        : src.image;
+      const canvas = filtered ? processFullPhoto(src, composition.treatment, hashString(src.id) ^ (i * 7919)) : src.image;
       const blob = await canvasToBlob(canvas, 'image/png');
-      downloadBlob(blob, `ponyeik-photo-${i + 1}${treated ? '' : '-original'}-${slug.current}.png`);
+      downloadBlob(blob, `ponyeik-photo-${i + 1}${filtered ? `-${composition.treatment.filter}` : '-original'}-${slug.current}.png`);
     } finally {
       setBusyPhoto(null);
     }
@@ -82,97 +82,94 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby="export-title"
-      className="m-auto h-[min(100dvh,60rem)] max-h-dvh w-[min(100vw,72rem)] max-w-full bg-paper p-0 text-ink backdrop:bg-ink/70 sm:h-[min(94dvh,60rem)] sm:w-[min(94vw,72rem)]"
+      className="sheet-dialog m-auto h-[min(100dvh,60rem)] max-h-dvh w-[min(100vw,72rem)] max-w-full bg-paper p-0 text-ink sm:h-[min(94dvh,60rem)] sm:w-[min(94vw,72rem)]"
     >
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-3 border-b-[3px] border-double border-ink px-4 py-2">
-          <div>
-            <h2 id="export-title" className="font-display text-xl font-black">
-              ပုံနှိပ်ရန် အသင့်
+        <header className="flex items-center justify-between gap-3 border-b border-ink/20 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <p className="kicker text-ink-mute">{t.exportDialog.kicker}</p>
+            <h2 id="export-title" className="font-display text-xl leading-[1.6] font-black">
+              {t.exportDialog.title}
             </h2>
-            <p className="kicker text-ink-mute">Proof · ready for press</p>
           </div>
-          <button type="button" className="btn-line px-3 py-1" onClick={onClose} aria-label="Close export preview">
-            ✕ <span className="font-latin text-sm">Close</span>
+          <button type="button" className="ui-btn ui-btn-quiet h-9 px-3" onClick={onClose} aria-label={t.exportDialog.closeLabel}>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+            <span className="text-sm">{t.exportDialog.close}</span>
           </button>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-0 md:grid-cols-[1fr_18rem]">
-          <div className="flex min-h-0 items-center justify-center overflow-auto bg-paper-deep/60 p-4">
+        <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_18rem]">
+          <div className="flex min-h-0 items-center justify-center overflow-auto bg-paper-deep/50 p-4">
             {rendered ? (
-              <img
-                src={rendered.url}
-                alt="Final newspaper composition, exactly as it will be downloaded"
-                className="sheet-shadow max-h-full max-w-full object-contain"
-              />
+              <img key={rendered.url} src={rendered.url} alt={t.exportDialog.finalAlt} className="sheet-shadow develop-sheet max-h-full max-w-full object-contain" />
             ) : error ? (
-              <p role="alert" className="font-latin text-stamp">
-                Printing failed: {error}
+              <p role="alert" className="text-stamp">
+                {t.exportDialog.failed(error)}
               </p>
             ) : (
-              <p className="my animate-pulse font-display text-lg" aria-live="polite">
-                ပုံနှိပ်နေသည်… <span className="font-latin text-base italic">Printing the full-size proof</span>
-              </p>
+              <div className="flex w-56 flex-col items-center gap-3" aria-live="polite">
+                <span className="press-bar" aria-hidden="true" />
+                <p className="text-center text-sm text-ink-soft">{t.exportDialog.printing}</p>
+              </div>
             )}
           </div>
 
-          <aside className="flex flex-col gap-4 overflow-y-auto border-t-2 border-ink p-4 md:border-t-0 md:border-l-2">
+          <aside className="flex flex-col gap-5 overflow-y-auto border-t border-ink/20 p-4 md:border-t-0 md:border-l">
             <div>
               <button
                 type="button"
-                className="btn-ink w-full py-3"
+                className="ui-btn ui-btn-primary h-12 w-full text-[0.95rem]"
                 disabled={!rendered}
                 onClick={() => rendered && downloadBlob(rendered.blob, `ponyeik-daily-${slug.current}.png`)}
               >
-                <span className="flex flex-col leading-tight">
-                  <span className="font-latin font-bold tracking-wider">DOWNLOAD PNG</span>
-                  <span className="my text-xs opacity-85">စာမျက်နှာ သိမ်းဆည်းရန်</span>
-                </span>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+                {t.exportDialog.download}
               </button>
               {rendered && (
-                <p className="mt-2 font-latin text-xs text-ink-mute">
-                  {rendered.w} × {rendered.h} px · {(rendered.blob.size / 1024 / 1024).toFixed(1)} MB PNG
+                <p className="mt-2 text-xs text-ink-mute">
+                  {t.exportDialog.size(rendered.w, rendered.h, (rendered.blob.size / 1024 / 1024).toFixed(1))}
                 </p>
               )}
             </div>
 
-            <div className="border-t border-ink pt-2">
-              <p className="my font-display font-bold">ဓာတ်ပုံ တစ်ပုံချင်း</p>
-              <p className="kicker text-ink-mute">Individual photographs</p>
-              <ul className="mt-2 flex flex-col gap-2">
+            <div>
+              <p className="ui-group-label">{t.exportDialog.individual}</p>
+              <ul className="mt-2 flex flex-col gap-2.5">
                 {photos.map((p, i) => (
-                  <li key={p.id} className="flex items-center gap-2">
-                    <img src={p.thumbUrl} alt={`Photograph ${i + 1}`} className="h-12 w-16 shrink-0 border border-ink object-cover" />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="font-display text-sm">({toMyanmarDigits(i + 1)})</span>
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          className="btn-line flex-1 px-1 py-0.5 font-latin text-xs"
-                          disabled={busyPhoto !== null}
-                          onClick={() => downloadPhoto(i, true)}
-                          aria-label={`Download photograph ${i + 1} with print treatment`}
-                        >
-                          Printed
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-line flex-1 px-1 py-0.5 font-latin text-xs"
-                          disabled={busyPhoto !== null}
-                          onClick={() => downloadPhoto(i, false)}
-                          aria-label={`Download original photograph ${i + 1}`}
-                        >
-                          Original
-                        </button>
-                      </div>
+                  <li key={p.id} className="flex items-center gap-2.5">
+                    <img src={p.thumbUrl} alt={t.booth.photoAlt(i + 1)} className="h-12 w-16 shrink-0 rounded-[3px] object-cover" />
+                    <span className="w-5 shrink-0 text-center font-display text-sm" aria-hidden="true">
+                      {num(i + 1)}
+                    </span>
+                    <div className="grid min-w-0 flex-1 grid-cols-2 gap-1">
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn-outline h-8 px-1 text-[0.72rem]"
+                        disabled={busyPhoto !== null}
+                        onClick={() => downloadPhoto(i, true)}
+                        aria-label={t.exportDialog.dlFiltered(i + 1)}
+                      >
+                        {t.exportDialog.withFilter}
+                      </button>
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn-outline h-8 px-1 text-[0.72rem]"
+                        disabled={busyPhoto !== null}
+                        onClick={() => downloadPhoto(i, false)}
+                        aria-label={t.exportDialog.dlOriginal(i + 1)}
+                      >
+                        {t.exportDialog.original}
+                      </button>
                     </div>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="mt-auto font-latin text-xs leading-snug text-ink-mute">
-              Rendered on this device. Files go straight to your downloads — nothing is uploaded.
-            </p>
+            <p className="mt-auto text-xs leading-normal text-ink-mute">{t.exportDialog.note}</p>
           </aside>
         </div>
       </div>

@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
-import { defaultEditionText, DEFAULT_PAPER } from '../../session/edition';
+import { useI18n } from '../../i18n';
+import { compositionSize } from '../../render/compose';
 import { specimenPhotos } from '../../render/specimens';
 import { TEMPLATES } from '../../render/templates';
-import { compositionSize } from '../../render/compose';
 import type { Composition } from '../../render/types';
+import type { FilterId } from '../../processing/filters';
+import { DEFAULT_PAPER, defaultEditionText } from '../../session/edition';
 import { CompositionCanvas } from '../ui/CompositionCanvas';
 
 const aspect = (c: Composition) => {
@@ -11,52 +13,52 @@ const aspect = (c: Composition) => {
   return (w / h).toFixed(4);
 };
 
-/** Gallery of the real templates, rendered live by the canvas engine with specimen portraits. */
+const SHOWCASE_FILTERS: FilterId[] = ['newspaper', 'bw', 'sepia', 'vintage-newspaper'];
+
+/** Gallery of the real templates, rendered live by the canvas engine with specimen portraits, in the reader's language. */
 export function LayoutShowcase() {
+  const { t, lang } = useI18n();
   const comps = useMemo(() => {
     const photos = specimenPhotos();
-    const text = defaultEditionText();
-    return TEMPLATES.map<Composition>((t, i) => ({
-      templateId: t.id,
-      photos: t.id === 'strip' || t.id === 'society' ? photos.slice(0, i % 2 ? 4 : 3) : photos.slice(0, i === 0 ? 3 : 4),
+    const text = defaultEditionText(lang);
+    return TEMPLATES.map<Composition>((tpl, i) => ({
+      templateId: tpl.id,
+      photos: tpl.id === 'strip' || tpl.id === 'society' ? photos.slice(0, i % 2 ? 4 : 3) : photos.slice(0, i === 0 ? 3 : 4),
       text,
-      treatment: { tone: i === 2 ? 'sepia' : 'bw', grain: 0.3, halftone: i === 0 || i === 3 },
+      treatment: { filter: SHOWCASE_FILTERS[i], grain: 0.3 },
       paper: i % 2 ? 'aged' : DEFAULT_PAPER,
+      lang,
     }));
-  }, []);
+  }, [lang]);
 
   return (
-    <section aria-labelledby="layouts-heading" className="py-8">
+    <section id="layouts" aria-labelledby="layouts-heading" className="scroll-mt-20 py-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="layouts-heading" className="font-display text-2xl font-bold sm:text-3xl">
-          စာမျက်နှာ ပုံစံများ
+          {t.landing.layoutsHeading}
         </h2>
-        <p className="kicker text-ink-mute">Four layouts · three or four portraits each</p>
+        <p className="text-sm text-ink-mute">{t.landing.layoutsSub}</p>
       </div>
       <div className="rule-thick mt-2 mb-6" />
       <ul className="grid grid-cols-2 items-start gap-x-5 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
-        {TEMPLATES.map((t, i) => (
-          <li key={t.id} className="sheet-in flex flex-col [--frame-h:18rem] sm:[--frame-h:24rem]">
-            <div className="flex h-72 items-end justify-center sm:h-96">
-              <div className="sheet-shadow bg-paper-light" style={{ width: `min(100%, calc(var(--frame-h) * ${aspect(comps[i])}))` }}>
-              <CompositionCanvas
-                composition={comps[i]}
-                maxWidth={520}
-                label={`Specimen of the ${t.nameEn} layout`}
-              />
+        {TEMPLATES.map((tpl, i) => {
+          const name = t.layouts[tpl.id].name;
+          return (
+            <li key={tpl.id} className="sheet-in flex flex-col [--frame-h:18rem] sm:[--frame-h:24rem]">
+              <div className="flex h-72 items-end justify-center sm:h-96">
+                <div className="sheet-shadow sheet-lift bg-paper-light" style={{ width: `min(100%, calc(var(--frame-h) * ${aspect(comps[i])}))` }}>
+                  <CompositionCanvas composition={comps[i]} maxWidth={520} label={t.landing.specimenAlt(name)} />
+                </div>
               </div>
-            </div>
-            <div className="mt-3 border-t border-ink pt-2">
-              <p className="my font-display text-lg font-bold leading-snug">{t.nameMy}</p>
-              <p className="smallcaps text-sm">{t.nameEn}</p>
-              <p className="mt-1 font-latin text-sm leading-snug text-ink-soft">{t.blurbEn}</p>
-            </div>
-          </li>
-        ))}
+              <div className="mt-3 border-t border-ink pt-2">
+                <p className="font-display text-lg leading-snug font-bold">{name}</p>
+                <p className="mt-1 text-sm leading-snug text-ink-soft">{t.layouts[tpl.id].blurb}</p>
+              </div>
+            </li>
+          );
+        })}
       </ul>
-      <p className="mt-6 font-latin text-xs italic text-ink-mute">
-        Specimens shown with illustrated stand-ins. Your edition is set with your own photographs.
-      </p>
+      <p className="mt-6 text-xs text-ink-mute italic">{t.landing.specimenNote}</p>
     </section>
   );
 }

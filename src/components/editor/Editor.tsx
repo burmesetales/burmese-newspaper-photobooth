@@ -1,88 +1,169 @@
-import { useMemo, useState } from 'react';
-import { PUBLICATION } from '../../lib/publication';
-import { getTemplate } from '../../render/templates';
-import type { Composition } from '../../render/types';
+import { useId, useMemo, useState } from 'react';
+import { LANGS, useI18n } from '../../i18n';
+import { compositionSize } from '../../render/compose';
+import type { Composition, PaperStock } from '../../render/types';
 import type { EditionApi } from '../../session/useEdition';
 import type { Shot } from '../../session/types';
+import { AppHeader } from '../ui/AppHeader';
+import { Segmented } from '../ui/Controls';
 import { CompositionCanvas } from '../ui/CompositionCanvas';
 import { ExportDialog } from './ExportDialog';
+import { FilterPicker } from './FilterPicker';
 import { LayoutPicker } from './LayoutPicker';
+import { Section } from './Section';
 import { TextFields } from './TextFields';
-import { TreatmentControls } from './TreatmentControls';
 
 interface Props {
   photos: Shot[];
   editionApi: EditionApi;
+  onHome: () => void;
   onBackToBooth: () => void;
   onNewSession: () => void;
 }
 
-export function Editor({ photos, editionApi, onBackToBooth, onNewSession }: Props) {
-  const { edition, setTemplate, setPaper, setTreatment, setText, setCaption } = editionApi;
-  const [exporting, setExporting] = useState(false);
+type Tab = 'layout' | 'filter' | 'words';
+const TABS: Tab[] = ['layout', 'filter', 'words'];
+const PAPERS: PaperStock[] = ['ivory', 'aged'];
+const PAPER_SWATCH: Record<PaperStock, string> = { ivory: '#f2ead6', aged: '#e3cfa3' };
 
-  const composition = useMemo<Composition>(() => ({ ...edition, photos }), [edition, photos]);
-  const tpl = getTemplate(edition.templateId);
-  const landscape = tpl.size(photos.length).w > tpl.size(photos.length).h;
+export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession }: Props) {
+  const { t } = useI18n();
+  const { edition, setTemplate, setPaper, setFilter, setGrain, setText, setCaption, setPageLang } = editionApi;
+  const [exporting, setExporting] = useState(false);
+  const [tab, setTab] = useState<Tab>('layout');
+  const tabsId = useId();
+
+  const composition = useMemo<Composition>(
+    () => ({ templateId: edition.templateId, text: edition.text, treatment: edition.treatment, paper: edition.paper, lang: edition.lang, photos }),
+    [edition, photos],
+  );
+  const { w, h } = compositionSize(composition);
+  const landscape = w > h;
+  const layoutName = t.layouts[edition.templateId].name;
+  const tabLabel: Record<Tab, string> = { layout: t.editor.tabLayout, filter: t.editor.tabFilter, words: t.editor.tabWords };
+
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const i = TABS.indexOf(tab);
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = TABS[(i + d + TABS.length) % TABS.length];
+    setTab(next);
+    requestAnimationFrame(() => document.getElementById(`${tabsId}-${next}`)?.focus());
+  };
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b-[3px] border-double border-ink bg-paper/95 px-3 py-1.5 backdrop-blur-sm sm:px-5">
-        <button type="button" onClick={onBackToBooth} className="btn-line px-2 py-1 text-sm">
-          <span aria-hidden="true">←</span> <span className="font-latin">Booth</span>
-          <span className="my hidden text-xs sm:inline">· ပြန်ရိုက်ရန်</span>
+      <AppHeader onHome={onHome} step="compose">
+        <button type="button" onClick={onBackToBooth} className="ui-btn ui-btn-quiet hidden h-9 px-3 sm:inline-flex">
+          <span aria-hidden="true">←</span> {t.editor.backToBooth}
         </button>
-        <div className="min-w-0 text-center">
-          <p className="truncate font-display text-lg leading-snug font-black sm:text-2xl">{PUBLICATION.nameMy}</p>
-          <p className="kicker hidden text-[0.6rem] text-ink-mute sm:block">The Composing Room · <span className="my">စာစီခန်း</span></p>
-        </div>
-        <button type="button" onClick={() => setExporting(true)} className="btn-ink px-3 py-1.5 text-sm">
-          <span className="font-latin font-bold tracking-wider">EXPORT</span>
+        <button type="button" onClick={() => setExporting(true)} className="ui-btn ui-btn-primary h-9 px-4">
+          {t.editor.export}
         </button>
-      </header>
+      </AppHeader>
 
-      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-8">
-        {/* Preview */}
-        <section aria-label="Page preview" className="flex flex-col items-center lg:sticky lg:top-20 lg:self-start">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+        {/* The page itself is the focus */}
+        <section aria-label={t.editor.previewRegion} className="flex flex-col items-center lg:sticky lg:top-24 lg:self-start">
           <div
             className="sheet-shadow w-full bg-paper-light"
-            style={{ maxWidth: landscape ? '100%' : `min(100%, calc((100dvh - 9rem) * ${tpl.size(photos.length).w / tpl.size(photos.length).h}))` }}
+            style={{ maxWidth: landscape ? '100%' : `min(100%, calc((100dvh - 10rem) * ${w / h}))` }}
           >
             <CompositionCanvas
               composition={composition}
               maxWidth={1100}
-              label={`Preview of your ${tpl.nameEn} edition with ${photos.length} photographs. Headline: ${edition.text.headline}`}
+              transitionKey={`${edition.templateId}|${edition.treatment.filter}|${edition.paper}|${edition.lang}`}
+              label={`${t.editor.previewLabel(layoutName, photos.length)}. ${t.editor.headline}: ${edition.text.headline}. ${t.editor.filterOn(t.filters[edition.treatment.filter])}`}
             />
           </div>
-          <p className="mt-3 text-center font-latin text-xs italic text-ink-mute">
-            Live proof — drawn by the same press that makes your download.
-          </p>
+          <p className="mt-3 text-center text-xs text-ink-mute">{t.editor.proofNote}</p>
         </section>
 
-        {/* Controls */}
-        <div className="flex flex-col">
-          <LayoutPicker composition={composition} onChange={setTemplate} />
-          <TreatmentControls treatment={edition.treatment} paper={edition.paper} onTreatment={setTreatment} onPaper={setPaper} />
-          <TextFields text={edition.text} photos={photos} onText={setText} onCaption={setCaption} />
-          <div className="flex flex-col gap-2 border-t-2 border-ink pt-4 pb-10">
-            <button type="button" onClick={() => setExporting(true)} className="btn-ink w-full py-3">
-              <span className="flex flex-col leading-tight">
-                <span className="font-latin font-bold tracking-wider">PREVIEW &amp; DOWNLOAD</span>
-                <span className="my text-xs opacity-85">ကြိုကြည့်ပြီး သိမ်းဆည်းရန်</span>
-              </span>
+        {/* Inspector */}
+        <div className="flex min-w-0 flex-col">
+          <h2 className="sr-only">{t.editor.inspector}</h2>
+          <div role="tablist" aria-label={t.editor.inspector} onKeyDown={onTabKey} className="tabs sticky top-14 z-20 sm:top-16" style={{ ['--i' as string]: TABS.indexOf(tab) }}>
+            <span aria-hidden="true" className="tabs-thumb" />
+            {TABS.map((k) => (
+              <button
+                key={k}
+                id={`${tabsId}-${k}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === k}
+                aria-controls={`${tabsId}-panel`}
+                tabIndex={tab === k ? 0 : -1}
+                onClick={() => setTab(k)}
+                className="tab relative z-10"
+              >
+                {tabLabel[k]}
+              </button>
+            ))}
+          </div>
+
+          <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} key={tab} className="panel-in divide-y divide-ink/15">
+            {tab === 'layout' && (
+              <>
+                <Section id="sec-layout" title={t.editor.layoutHeading}>
+                  <LayoutPicker composition={composition} onChange={setTemplate} />
+                </Section>
+                <Section id="sec-paper" title={t.editor.paperHeading}>
+                  <Segmented<PaperStock>
+                    label={t.editor.paperHeading}
+                    value={edition.paper}
+                    onChange={setPaper}
+                    options={PAPERS.map((p) => ({
+                      value: p,
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-ink/30" style={{ background: PAPER_SWATCH[p] }} />
+                          {t.editor.paper[p]}
+                        </span>
+                      ),
+                    }))}
+                  />
+                </Section>
+                <Section id="sec-lang" title={t.editor.pageLang}>
+                  <Segmented
+                    label={t.editor.pageLang}
+                    value={edition.lang}
+                    onChange={setPageLang}
+                    size="sm"
+                    options={LANGS.map((l) => ({ value: l.code, label: l.endonym, lang: l.code }))}
+                  />
+                  <p className="ui-hint mt-2">{t.editor.pageLangHint}</p>
+                </Section>
+              </>
+            )}
+            {tab === 'filter' && (
+              <Section id="sec-filter" title={t.editor.filterHeading} aside={<span className="text-[0.8rem] text-ink-mute">{t.filters[edition.treatment.filter]}</span>}>
+                <FilterPicker photo={photos[0]} filter={edition.treatment.filter} grain={edition.treatment.grain} onFilter={setFilter} onGrain={setGrain} />
+              </Section>
+            )}
+            {tab === 'words' && (
+              <Section id="sec-words" title={t.editor.tabWords}>
+                <TextFields text={edition.text} photos={photos} pageLang={edition.lang} onText={setText} onCaption={setCaption} />
+              </Section>
+            )}
+          </div>
+
+          <div className="mt-2 flex flex-col gap-2 border-t border-ink/15 pt-4 pb-10">
+            <button type="button" onClick={() => setExporting(true)} className="ui-btn ui-btn-primary h-12 w-full text-[0.95rem]">
+              {t.editor.download}
             </button>
-            <div className="flex gap-2">
-              <button type="button" onClick={onBackToBooth} className="btn-line flex-1 font-latin text-sm">
-                Retake photos
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={onBackToBooth} className="ui-btn ui-btn-outline h-10 text-[0.85rem]">
+                {t.editor.retake}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('Discard these photographs and start a new session?')) onNewSession();
+                  if (window.confirm(t.editor.confirmNew)) onNewSession();
                 }}
-                className="btn-line flex-1 font-latin text-sm"
+                className="ui-btn ui-btn-outline h-10 text-[0.85rem]"
               >
-                New session
+                {t.editor.newSession}
               </button>
             </div>
           </div>
