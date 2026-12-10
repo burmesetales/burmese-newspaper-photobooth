@@ -10,7 +10,7 @@ export function compositionText(c: Composition): string {
   const p = PAGE[c.lang];
   return [
     t.masthead, t.headline, t.subhead, t.story, t.date, ...t.captions,
-    p.volume, p.price, p.tagline, p.earSpecial, p.earPage, p.earWeather, p.earKeepsake, p.storyKicker,
+    p.volume, p.price, p.tagline, p.earSpecial, p.earPhrase, p.earWeather, p.earKeepsake, p.storyKicker,
     p.byline, p.societyBanner, p.sideHeading, p.imprint, ...Object.values(p.advert), '0123456789()「」“”…',
   ].join('');
 }

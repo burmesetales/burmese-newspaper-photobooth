@@ -14,7 +14,7 @@ export const frontPage: Template = {
     let y = 40;
 
     y += folio(r, c, M, y, CW) + 16;
-    y += masthead(r, c, M, y, CW, { size: 132, ears: [p.earSpecial, p.earPage], earWidth: 190 });
+    y += masthead(r, c, M, y, CW, { size: 132, ears: [p.earSpecial, p.earPhrase], earWidth: 190 });
     y += 14;
 
     // Headline: up to two lines, fitted to its band; deck beneath.

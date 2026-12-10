@@ -82,7 +82,7 @@ export function masthead(
         r,
         t,
         { x: ex + 14, y: ey + 10, w: earW - 28, h: eh - 20 },
-        { family: 'body', size: Math.max(14, Math.round(earW / 9)), weight: 600, align: 'center', maxLines: 3 },
+        { family: 'body', size: Math.max(14, Math.round(earW / 9)), weight: 600, align: 'center', maxLines: 6 },
         0.6,
       );
     });

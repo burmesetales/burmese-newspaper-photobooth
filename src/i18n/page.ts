@@ -12,7 +12,8 @@ export interface PageStrings {
   price: string;
   tagline: string;
   earSpecial: string;
-  earPage: string;
+  /** Right-hand ear of the front page: today's phrase. */
+  earPhrase: string;
   earWeather: string;
   earKeepsake: string;
   storyKicker: string;
@@ -34,8 +35,8 @@ export const PAGE: Record<Lang, PageStrings> = {
     volume: 'အတွဲ ၁ · အမှတ် ၁',
     price: 'တန်ဖိုး ကျပ် ၅၀',
     tagline: 'THE PONYEIK DAILY  ·  A Portrait Gazette  ·  Printed in Your Browser',
-    earSpecial: 'ဓာတ်ပုံ အထူးထုတ်',
-    earPage: 'စာမျက်နှာ ၁',
+    earSpecial: 'သင့်အတွက်သာ\nသီးသန့် အထူးထုတ်',
+    earPhrase: 'ယနေ့ စကားပုံ —\n“ပုံတစ်ပုံသည် စကားလုံး တစ်ထောင်နှင့် တန်သည်။”',
     earWeather: 'ယနေ့ ရာသီဥတု\nနေသာမည်',
     earKeepsake: 'ဓာတ်ပုံ အထူးထုတ်\nအမှတ်တရ',
     storyKicker: 'သတင်းထူး',
@@ -63,8 +64,8 @@ export const PAGE: Record<Lang, PageStrings> = {
     volume: 'Vol. I · No. 1',
     price: 'Price 50 Kyats',
     tagline: 'THE PONYEIK DAILY  ·  A Portrait Gazette  ·  Printed in Your Browser',
-    earSpecial: 'Photographic\nSpecial Edition',
-    earPage: 'Page One',
+    earSpecial: 'A Special Edition,\nJust for You',
+    earPhrase: 'Today’s phrase:\n“A picture is worth a thousand words.”',
     earWeather: 'Today’s Weather\nFair and Bright',
     earKeepsake: 'Photographic Special\nA Keepsake Issue',
     storyKicker: 'Top Story',
@@ -92,8 +93,8 @@ export const PAGE: Record<Lang, PageStrings> = {
     volume: 'Jahrgang 1 · Nr. 1',
     price: 'Preis 50 Kyat',
     tagline: 'PONYEIK DAILY  ·  Die Porträt-Zeitung  ·  Gedruckt in Ihrem Browser',
-    earSpecial: 'Foto-\nSonderausgabe',
-    earPage: 'Seite 1',
+    earSpecial: 'Eine Sonderausgabe,\nnur für Sie',
+    earPhrase: 'Spruch des Tages:\n„Ein Bild sagt mehr als tausend Worte.“',
     earWeather: 'Wetter heute\nHeiter und sonnig',
     earKeepsake: 'Foto-Sonderausgabe\nZum Aufbewahren',
     storyKicker: 'Aufmacher',
@@ -121,8 +122,8 @@ export const PAGE: Record<Lang, PageStrings> = {
     volume: '第1巻 第1号',
     price: '定価 50チャット',
     tagline: 'ポンエイ・デイリー  ·  肖像写真新聞  ·  ブラウザで印刷',
-    earSpecial: '写真特別号',
-    earPage: '第一面',
+    earSpecial: 'あなただけの\n特別号',
+    earPhrase: '今日の言葉\n「一枚の写真は千の言葉に勝る」',
     earWeather: '本日の天気\n晴れ',
     earKeepsake: '写真特別号\n永久保存版',
     storyKicker: '特集',
