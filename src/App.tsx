@@ -5,7 +5,7 @@ import { Landing } from './components/landing/Landing';
 import { LegalPage } from './components/privacy/LegalPage';
 import { Welcome } from './components/privacy/Welcome';
 import { useI18n } from './i18n';
-import { type Route, useHashRoute } from './lib/useHashRoute';
+import { type DocRoute, type Route, useHashRoute } from './lib/useHashRoute';
 import { useEdition } from './session/useEdition';
 import { usePhotoSession } from './session/usePhotoSession';
 
@@ -38,6 +38,8 @@ export default function App() {
         ? t.meta.titlePrivacy
         : route === 'terms'
           ? t.meta.titleTerms
+          : route === 'about'
+            ? t.meta.titleAbout
           : !welcomed
           ? t.meta.titleHome
           : route === 'booth'
@@ -47,25 +49,19 @@ export default function App() {
               : t.meta.titleHome;
   }, [route, t, welcomed]);
 
-  const isLegal = route === 'privacy' || route === 'terms';
-  const openLegal = (doc: 'privacy' | 'terms') => {
+  const isLegal = route === 'privacy' || route === 'terms' || route === 'about';
+  const openLegal = (doc: DocRoute) => {
     if (!isLegal) policyFrom.current = route;
     go(doc);
   };
   const openPolicy = () => openLegal('privacy');
   const openTerms = () => openLegal('terms');
+  const openAbout = () => openLegal('about');
 
   let screen;
   let key: string = route;
-  if (route === 'privacy' || route === 'terms')
-    screen = (
-      <LegalPage
-        doc={route}
-        onBack={() => go(policyFrom.current)}
-        onHome={() => go('home')}
-        onOther={() => openLegal(route === 'privacy' ? 'terms' : 'privacy')}
-      />
-    );
+  if (route === 'privacy' || route === 'terms' || route === 'about')
+    screen = <LegalPage doc={route} onBack={() => go(policyFrom.current)} onHome={() => go('home')} onOpen={openLegal} />;
   else if (!welcomed) {
     key = 'welcome';
     screen = (
@@ -81,7 +77,7 @@ export default function App() {
         onTerms={openTerms}
       />
     );
-  } else if (route === 'booth') screen = <Booth session={session} onDone={() => go('editor')} onHome={() => go('home')} />;
+  } else if (route === 'booth') screen = <Booth session={session} onDone={() => go('editor')} onHome={() => go('home')} onPrivacy={openPolicy} />;
   else if (route === 'editor' && session.complete)
     screen = (
       <Editor
@@ -93,9 +89,22 @@ export default function App() {
           session.reset();
           go('booth');
         }}
+        onPrivacy={openPolicy}
+        onTerms={openTerms}
       />
     );
-  else screen = <Landing onStart={() => go('booth')} onHome={() => go('home')} onPrivacy={openPolicy} onTerms={openTerms} />;
+  else
+    screen = (
+      <Landing
+        onStart={() => go('booth')}
+        onHome={() => go('home')}
+        onPrivacy={openPolicy}
+        onTerms={openTerms}
+        onAbout={openAbout}
+        layout={editionApi.edition.templateId}
+        onLayout={editionApi.setTemplate}
+      />
+    );
 
   // Keyed by screen only: a language change never remounts a screen.
   return (

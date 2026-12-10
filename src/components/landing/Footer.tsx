@@ -1,9 +1,21 @@
+import { Fragment } from 'react';
 import { useI18n } from '../../i18n';
 import { PUBLICATION } from '../../lib/publication';
 import { Fleuron } from '../ui/Ornament';
 
-export function Footer({ onPrivacy, onTerms }: { onPrivacy: () => void; onTerms: () => void }) {
+interface Props {
+  onPrivacy: () => void;
+  onTerms: () => void;
+  onAbout: () => void;
+}
+
+export function Footer({ onPrivacy, onTerms, onAbout }: Props) {
   const { t } = useI18n();
+  const links = [
+    { href: '#/privacy', label: t.privacy.kicker, go: onPrivacy },
+    { href: '#/terms', label: t.terms.kicker, go: onTerms },
+    { href: '#/about', label: t.about.kicker, go: onAbout },
+  ];
   return (
     <footer className="mt-10 pb-10">
       <div className="flex h-[9px] flex-col justify-center border-y border-ink" aria-hidden="true">
@@ -22,30 +34,34 @@ export function Footer({ onPrivacy, onTerms }: { onPrivacy: () => void; onTerms:
           {t.landing.footerEst}
           <br />
           {t.landing.footerType}
-          <br />
-          <a
-            href="#/privacy"
-            onClick={(e) => {
-              e.preventDefault();
-              onPrivacy();
-            }}
-            className="welcome-link text-ink"
-          >
-            {t.privacy.kicker}
-          </a>
-          {' · '}
-          <a
-            href="#/terms"
-            onClick={(e) => {
-              e.preventDefault();
-              onTerms();
-            }}
-            className="welcome-link text-ink"
-          >
-            {t.terms.kicker}
-          </a>
         </p>
       </div>
+      {/* Site information gets its own line, so it reads as navigation rather than colophon. */}
+      <nav aria-label={t.landing.footerNav} className="border-t border-ink/30 pt-3">
+        <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[0.82rem] leading-relaxed">
+          {links.map((l, i) => (
+            <Fragment key={l.href}>
+              {i > 0 && (
+                <li aria-hidden="true" className="text-ink-faint">
+                  ·
+                </li>
+              )}
+              <li>
+                <a
+                  href={l.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    l.go();
+                  }}
+                  className="welcome-link text-ink"
+                >
+                  {l.label}
+                </a>
+              </li>
+            </Fragment>
+          ))}
+        </ul>
+      </nav>
     </footer>
   );
 }

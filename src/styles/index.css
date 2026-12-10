@@ -410,6 +410,11 @@
 .btn-stamp:focus-visible::before {
   opacity: 0.12;
 }
+/* Keyboard focus clears the offset shadow so the ring reads as a ring. */
+.btn-stamp:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 5px;
+}
 .btn-stamp:active:not(:disabled) {
   transform: translate(3px, 3px) scale(0.985);
   box-shadow: 0 0 0 var(--color-paper-shadow), inset 0 2px 6px rgb(0 0 0 / 0.5);
@@ -839,6 +844,48 @@
   }
   .sheet-lift:hover {
     transform: translateY(-3px);
+  }
+
+  /* Landing specimens are also the layout choice: the whole card lifts under the
+     hand or the keyboard, and the chosen sheet carries an ink keyline and a
+     heavier caption rule, like a marked proof. */
+  .specimen {
+    border-radius: 2px;
+  }
+  .specimen:focus-visible {
+    outline: none;
+  }
+  .specimen:hover .sheet-lift,
+  .specimen:focus-visible .sheet-lift {
+    transform: translateY(-3px);
+  }
+  .specimen-sheet {
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+    transition:
+      transform 320ms var(--ease-out-soft),
+      outline-color 180ms ease;
+  }
+  .specimen:focus-visible .specimen-sheet {
+    outline-color: rgb(27 24 19 / 0.45);
+    outline-style: dashed;
+  }
+  .specimen[aria-checked='true'] .specimen-sheet {
+    outline-color: var(--color-ink);
+    outline-style: solid;
+  }
+  /* Focus on the chosen card (the usual case) still needs a visible cue. */
+  .specimen:focus-visible [id$='-name'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .specimen-caption {
+    transition: border-color 180ms ease;
+  }
+  .specimen[aria-checked='true'] .specimen-caption {
+    border-top-width: 3px;
+    padding-top: calc(0.5rem - 2px);
   }
 
   /* ---- Landing --------------------------------------------------- */

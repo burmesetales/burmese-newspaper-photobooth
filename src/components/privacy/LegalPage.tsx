@@ -1,24 +1,27 @@
 import { useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import { REPO_URL } from '../../lib/publication';
+import type { DocRoute } from '../../lib/useHashRoute';
 import { AppHeader } from '../ui/AppHeader';
+import { Logo } from '../ui/Logo';
 import { ShieldIcon } from './ShieldIcon';
 
 interface Props {
-  doc: 'privacy' | 'terms';
+  doc: DocRoute;
   onBack: () => void;
   onHome: () => void;
-  onOther: () => void;
+  onOpen: (doc: DocRoute) => void;
 }
 
+const DOCS: DocRoute[] = ['privacy', 'terms', 'about'];
+
 /**
- * Privacy & Safety and Terms of Use. Every statement in the privacy copy is
- * checked against the code (see docs/security-audit.md); update both together.
+ * Privacy & Safety, Terms of Use and About. Every statement in the privacy copy
+ * is checked against the code (see docs/security-audit.md); update both together.
  */
-export function LegalPage({ doc, onBack, onHome, onOther }: Props) {
+export function LegalPage({ doc, onBack, onHome, onOpen }: Props) {
   const { t, num } = useI18n();
   const p = t[doc];
-  const other = doc === 'privacy' ? t.terms : t.privacy;
   // Braces matter: scrollTo returns a Promise in current Chrome, and an effect
   // must return nothing or a cleanup function.
   useEffect(() => {
@@ -35,7 +38,7 @@ export function LegalPage({ doc, onBack, onHome, onOther }: Props) {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <article className="paper-in">
           <div className="flex items-center gap-3 text-ink">
-            <ShieldIcon className="h-8 w-8 shrink-0" />
+            {doc === 'about' ? <Logo className="h-8 w-8 shrink-0" /> : <ShieldIcon className="h-8 w-8 shrink-0" />}
             <p className="kicker text-ink-mute">{p.kicker}</p>
           </div>
           <h1 className="welcome-title mt-4 font-display font-black text-ink">{p.title}</h1>
@@ -70,16 +73,19 @@ export function LegalPage({ doc, onBack, onHome, onOther }: Props) {
             <button type="button" onClick={onBack} className="ui-btn ui-btn-primary min-h-12 px-6">
               <span aria-hidden="true">←</span> {p.back}
             </button>
-            <a
-              href={doc === 'privacy' ? '#/terms' : '#/privacy'}
-              onClick={(e) => {
-                e.preventDefault();
-                onOther();
-              }}
-              className="welcome-link text-ink"
-            >
-              {other.kicker}
-            </a>
+            {DOCS.filter((d) => d !== doc).map((d) => (
+              <a
+                key={d}
+                href={`#/${d}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpen(d);
+                }}
+                className="welcome-link text-ink"
+              >
+                {t[d].kicker}
+              </a>
+            ))}
           </div>
         </article>
       </main>

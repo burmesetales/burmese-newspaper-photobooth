@@ -7,6 +7,7 @@ export const ja: Messages = {
     titleEditor: '組版室 — ပုံရိပ် daily',
     titlePrivacy: 'プライバシーと安全 — ပုံရိပ် daily',
     titleTerms: '利用規約 — ပုံရိပ် daily',
+    titleAbout: 'このサイトについて — ပုံရိပ် daily',
   },
   brand: {
     sub: '新聞フォトブース',
@@ -57,6 +58,16 @@ export const ja: Messages = {
     layoutsSub: '4種類のレイアウト・各3〜4枚の肖像写真',
     specimenNote: '見本はイラストの仮写真で表示しています。実際の紙面はあなたの写真で組まれます。',
     specimenAlt: (name: string) => `「${name}」レイアウトの見本`,
+    layoutSelected: '選択中',
+    layoutPreview: '拡大して見る',
+    layoutPreviewN: (name: string) => `「${name}」レイアウトを拡大して見る`,
+    layoutChosen: (name: string) => `紙面は「${name}」で始まります。レイアウトは組版室でいつでも変更できます。`,
+    layoutUse: 'このレイアウトを使う',
+    layoutInUse: 'この紙面に選択中',
+    layoutPrev: '前のレイアウト',
+    layoutNext: '次のレイアウト',
+    layoutPreviewKicker: 'レイアウト見本',
+    footerNav: 'このサイトについて',
     footerPublisher: '発行：あなたのブラウザ',
     footerNote: 'この号の制作にあたり、写真は一枚もアップロードされていません。',
     footerEst: '創刊 2026年',
@@ -113,6 +124,8 @@ export const ja: Messages = {
     waiting: 'カメラの許可を待っています',
     paused: 'タブが非表示の間、カメラを一時停止しました。',
     livePreview: 'カメラのライブ映像',
+    onDevice: 'カメラ作動中・この端末内のみ',
+    consent: '他の人を撮るときは、先に了解を得ましょう。',
   },
   cameraError: {
     stopPress: '速報',
@@ -182,6 +195,7 @@ export const ja: Messages = {
     dlFiltered: (n: number) => `${n}枚目をフィルター付きでダウンロード`,
     dlOriginal: (n: number) => `${n}枚目のオリジナルをダウンロード`,
     note: 'この端末上で生成しています。ファイルはそのままダウンロードフォルダに保存され、何もアップロードされません。',
+    shareReminder: '共有する前に、写っている全員が共有に同意しているか確認しましょう。',
   },
   layouts: {
     'front-page': { name: '一面', blurb: '大きなメイン写真を据え、残りの写真を下段の段組みに配置します。' },
@@ -313,6 +327,41 @@ export const ja: Messages = {
     contact: {
       heading: 'お問い合わせ',
       body: 'プライバシーに関するご質問やご懸念は、プロジェクトの GitHub リポジトリから運営者にお問い合わせください。',
+      link: 'リポジトリを開く',
+    },
+  },
+  about: {
+    kicker: 'このサイトについて',
+    title: 'ပုံရိပ် daily について',
+    updated: '最終更新日：2026年12月11日',
+    intro: 'ပုံရိပ် daily は、あなたの肖像写真を昔のミャンマーの新聞風の紙面に組む、無料のフォトブースです。すべてブラウザの中で動きます。',
+    back: '戻る',
+    sections: [
+      {
+        heading: 'できること',
+        body: [
+          'ウェブカメラやスマートフォンのカメラで写真を3枚または4枚撮影します。4種類の紙面レイアウトと写真フィルターを選び、見出しやキャプションを自分で書いて、完成した紙面をPNG画像として、または写真を1枚ずつダウンロードできます。',
+        ],
+      },
+      {
+        heading: '4つの言語',
+        body: ['サイトと紙面は、ミャンマー語・英語・ドイツ語・日本語に対応しています。見出しやキャプションでは、これらの言語を自由に混ぜて書けます。'],
+      },
+      {
+        heading: 'つくり',
+        body: [
+          'このサイトは静的なウェブページです。アカウントはなく、写真はあなたの端末内で処理されます。データの取り扱いは「プライバシーと安全」に記載しています。',
+          '書体：Noto Serif Myanmar、Noto Sans Myanmar、Noto Serif JP、Noto Sans JP、Old Standard TT。いずれもSIL Open Font Licenseで提供され、このサイトから配信しています。',
+        ],
+      },
+      {
+        heading: 'オープンソース',
+        body: ['ソースコードはMITライセンスのもとGitHubで公開しています。'],
+      },
+    ],
+    contact: {
+      heading: 'お問い合わせ',
+      body: 'ご提案や不具合の報告は、プロジェクトのGitHubリポジトリからお寄せください。',
       link: 'リポジトリを開く',
     },
   },

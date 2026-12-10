@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n';
+import type { TemplateId } from '../../render/types';
 import { AppHeader } from '../ui/AppHeader';
 import { Ornament } from '../ui/Ornament';
 import { Footer } from './Footer';
@@ -62,11 +63,18 @@ export function Landing({
   onHome,
   onPrivacy,
   onTerms,
+  onAbout,
+  layout,
+  onLayout,
 }: {
   onStart: () => void;
   onHome: () => void;
   onPrivacy: () => void;
   onTerms: () => void;
+  onAbout: () => void;
+  /** The layout the reader's page will start with; chosen here, changeable in the editor. */
+  layout: TemplateId;
+  onLayout: (id: TemplateId) => void;
 }) {
   const { t } = useI18n();
   const [line1, line2] = t.landing.headline;
@@ -137,10 +145,10 @@ export function Landing({
           </div>
 
           <Ornament className="stamp-in my-2" />
-          <LayoutShowcase />
+          <LayoutShowcase selected={layout} onSelect={onLayout} onStart={onStart} />
         </main>
 
-        <Footer onPrivacy={onPrivacy} onTerms={onTerms} />
+        <Footer onPrivacy={onPrivacy} onTerms={onTerms} onAbout={onAbout} />
       </div>
     </>
   );

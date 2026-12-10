@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { captureFrame } from '../../camera/capture';
-import { useCamera } from '../../camera/useCamera';
-import { useI18n } from '../../i18n';
-import type { PhotoSession } from '../../session/usePhotoSession';
-import type { ShotCount } from '../../session/types';
-import { AppHeader } from '../ui/AppHeader';
-import { GroupLabel, Segmented, Switch } from '../ui/Controls';
-import { CameraErrorPanel } from './CameraErrorPanel';
-import { ContactStrip } from './ContactStrip';
-import { Viewfinder } from './Viewfinder';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { captureFrame } from "../../camera/capture";
+import { useCamera } from "../../camera/useCamera";
+import { useI18n } from "../../i18n";
+import type { PhotoSession } from "../../session/usePhotoSession";
+import type { ShotCount } from "../../session/types";
+import { AppHeader } from "../ui/AppHeader";
+import { GroupLabel, Segmented, Switch } from "../ui/Controls";
+import { CameraErrorPanel } from "./CameraErrorPanel";
+import { ContactStrip } from "./ContactStrip";
+import { Viewfinder } from "./Viewfinder";
 
 const TIMERS = [3, 5, 10] as const;
 type Timer = (typeof TIMERS)[number];
@@ -18,9 +18,10 @@ interface Props {
   session: PhotoSession;
   onDone: () => void;
   onHome: () => void;
+  onPrivacy: () => void;
 }
 
-export function Booth({ session, onDone, onHome }: Props) {
+export function Booth({ session, onDone, onHome, onPrivacy }: Props) {
   const { t, num } = useI18n();
   const cam = useCamera();
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -31,7 +32,7 @@ export function Booth({ session, onDone, onHome }: Props) {
   const sequence = useRef(false);
   const autoTimer = useRef<number | undefined>(undefined);
 
-  const live = cam.status === 'live';
+  const live = cam.status === "live";
   const shooting = countdown !== null;
 
   const cancel = useCallback(() => {
@@ -51,7 +52,10 @@ export function Booth({ session, onDone, onHome }: Props) {
   useEffect(() => {
     if (countdown === null) return;
     if (countdown > 0) {
-      const id = window.setTimeout(() => setCountdown((c) => (c === null ? null : c - 1)), 1000);
+      const id = window.setTimeout(
+        () => setCountdown((c) => (c === null ? null : c - 1)),
+        1000,
+      );
       return () => clearTimeout(id);
     }
     const video = cam.videoRef.current;
@@ -75,7 +79,10 @@ export function Booth({ session, onDone, onHome }: Props) {
       sequence.current = false;
       return;
     }
-    autoTimer.current = window.setTimeout(() => setCountdown(timer), AUTO_PAUSE_MS);
+    autoTimer.current = window.setTimeout(
+      () => setCountdown(timer),
+      AUTO_PAUSE_MS,
+    );
     return () => clearTimeout(autoTimer.current);
   }, [countdown, session.complete, auto, live, session.filled, timer]);
 
@@ -88,16 +95,17 @@ export function Booth({ session, onDone, onHome }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (el.closest('button, input, textarea, select, a, [role="menu"]')) return;
-      if (e.code === 'Space') {
+      if (el.closest('button, input, textarea, select, a, [role="menu"]'))
+        return;
+      if (e.code === "Space") {
         e.preventDefault();
         if (shooting) cancel();
         else shoot();
       }
-      if (e.key === 'Escape' && shooting) cancel();
+      if (e.key === "Escape" && shooting) cancel();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [shoot, cancel, shooting]);
 
   // An explicit off switch, so the reader can stop the camera without leaving.
@@ -119,7 +127,9 @@ export function Booth({ session, onDone, onHome }: Props) {
   };
 
   const n = session.count;
-  const shotLabel = session.complete ? t.booth.allTakenCount(n) : t.booth.frameOf(session.target + 1, n);
+  const shotLabel = session.complete
+    ? t.booth.allTakenCount(n)
+    : t.booth.frameOf(session.target + 1, n);
   const oneCamera = cam.devices.length < 2;
 
   return (
@@ -128,7 +138,10 @@ export function Booth({ session, onDone, onHome }: Props) {
 
       <main className="flex min-h-0 flex-1 flex-col landscape:flex-row">
         {/* Viewfinder: the focus of the screen */}
-        <section aria-label={t.booth.cameraRegion} className="relative min-h-0 flex-1">
+        <section
+          aria-label={t.booth.cameraRegion}
+          className="relative min-h-0 flex-1"
+        >
           <Viewfinder
             videoRef={cam.videoRef}
             status={cam.status}
@@ -136,11 +149,16 @@ export function Booth({ session, onDone, onHome }: Props) {
             countdown={countdown}
             flashKey={flashKey}
             shotLabel={shotLabel}
+            taken={session.shots.map(Boolean)}
             off={camOff ? { onTurnOn: turnOn } : undefined}
           >
-            {cam.status === 'error' && cam.error && (
+            {cam.status === "error" && cam.error && (
               <div className="absolute inset-0 flex items-center justify-center overflow-auto p-4">
-                <CameraErrorPanel error={cam.error} onRetry={cam.retry} onHome={() => leave(onHome)} />
+                <CameraErrorPanel
+                  error={cam.error}
+                  onRetry={cam.retry}
+                  onHome={() => leave(onHome)}
+                />
               </div>
             )}
           </Viewfinder>
@@ -172,17 +190,42 @@ export function Booth({ session, onDone, onHome }: Props) {
               aria-label={t.booth.switchCamera}
               title={oneCamera ? t.booth.onlyOneCamera : t.booth.switchCamera}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M9 13a3 3 0 0 1 5-2.2M15 13a3 3 0 0 1-5 2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M14 9.5v1.6h-1.6M10 16.5v-1.6h1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M4 8h3l2-3h6l2 3h3v11H4z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M9 13a3 3 0 0 1 5-2.2M15 13a3 3 0 0 1-5 2.2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="M14 9.5v1.6h-1.6M10 16.5v-1.6h1.6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
               </svg>
               <span className="side-action-label">{t.booth.switchCamera}</span>
             </button>
 
             <div className="flex min-w-0 flex-col items-center gap-1">
               {session.complete ? (
-                <button type="button" onClick={() => leave(onDone)} className="ui-btn ui-btn-primary pop-in min-h-14 max-w-full px-4 py-2 text-center text-[0.95rem] whitespace-normal">
+                <button
+                  type="button"
+                  onClick={() => leave(onDone)}
+                  className="ui-btn ui-btn-primary pop-in min-h-14 max-w-full px-4 py-2 text-center text-[0.95rem] whitespace-normal"
+                >
                   {t.booth.continue}
                   <span aria-hidden="true">→</span>
                 </button>
@@ -191,7 +234,11 @@ export function Booth({ session, onDone, onHome }: Props) {
                   type="button"
                   onClick={shooting ? cancel : shoot}
                   disabled={!live && !shooting}
-                  aria-label={shooting ? t.booth.cancel : t.booth.shutter(session.target + 1)}
+                  aria-label={
+                    shooting
+                      ? t.booth.cancel
+                      : t.booth.shutter(session.target + 1)
+                  }
                   className="shutter group"
                   data-shooting={shooting}
                 >
@@ -209,14 +256,32 @@ export function Booth({ session, onDone, onHome }: Props) {
                 session.reset();
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
-                <path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
               </svg>
               <span className="side-action-label">{t.booth.restart}</span>
             </button>
           </div>
-          <p className="-mt-1 text-center text-[0.72rem] text-ink-mute" aria-hidden="true">
-            {session.complete ? t.booth.allTaken : shooting ? t.booth.cancelHint : t.booth.shutterHint}
+          <p
+            className="-mt-1 text-center text-[0.72rem] text-ink-mute"
+            aria-hidden="true"
+          >
+            {session.complete
+              ? t.booth.allTaken
+              : shooting
+                ? t.booth.cancelHint
+                : t.booth.shutterHint}
           </p>
 
           {captureError && (
@@ -235,18 +300,22 @@ export function Booth({ session, onDone, onHome }: Props) {
                 value={session.count}
                 onChange={session.setCount}
                 options={([3, 4] as ShotCount[]).map((c) => {
-                  const blocked = shooting || (c < session.filled && !!session.shots[c]);
+                  const blocked =
+                    shooting || (c < session.filled && !!session.shots[c]);
                   return {
                     value: c,
                     // Just the numeral in the compact portrait bar; "4 photos" in the side panel.
                     label: (
                       <>
                         <span className="landscape:hidden">{num(c)}</span>
-                        <span className="hidden landscape:inline">{t.booth.framesOption(c)}</span>
+                        <span className="hidden landscape:inline">
+                          {t.booth.framesOption(c)}
+                        </span>
                       </>
                     ),
                     disabled: blocked,
-                    title: blocked && !shooting ? t.booth.framesBlocked : undefined,
+                    title:
+                      blocked && !shooting ? t.booth.framesBlocked : undefined,
                   };
                 })}
               />
@@ -258,30 +327,64 @@ export function Booth({ session, onDone, onHome }: Props) {
                 size="sm"
                 value={timer}
                 onChange={setTimer}
-                options={TIMERS.map((s) => ({ value: s, label: t.booth.timerOption(s), disabled: shooting }))}
+                options={TIMERS.map((s) => ({
+                  value: s,
+                  label: t.booth.timerOption(s),
+                  disabled: shooting,
+                }))}
               />
             </div>
             <div className="col-span-2 landscape:col-span-1">
-              <Switch checked={auto} onChange={setAuto} label={t.booth.auto} hint={t.booth.autoHint} />
+              <Switch
+                checked={auto}
+                onChange={setAuto}
+                label={t.booth.auto}
+                hint={t.booth.autoHint}
+              />
             </div>
           </div>
 
           <div className="flex flex-col gap-2 border-t border-ink/15 pt-3 landscape:mt-auto">
-            <button
-              type="button"
-              onClick={camOff ? turnOn : turnOff}
-              disabled={!camOff && cam.status === 'error'}
-              aria-pressed={camOff}
-              className="ui-btn ui-btn-ghost h-9 justify-start gap-2 self-start px-2 text-[0.8rem]"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M3 7h3l2-2h8l2 2h3v12H3z" />
-                <circle cx="12" cy="13" r="3.5" />
-                {!camOff && <path d="M3 3l18 18" />}
-              </svg>
-              {camOff ? t.booth.cameraOn : t.booth.cameraOff}
-            </button>
-            <p className="hidden text-xs leading-normal text-ink-mute landscape:block">{t.booth.privacy}</p>
+            {/* Portrait phones: switch and consent share a row, to keep the preview tall. */}
+            <div className="flex items-center gap-3 landscape:flex-col landscape:items-start landscape:gap-2">
+              <button
+                type="button"
+                onClick={camOff ? turnOn : turnOff}
+                disabled={!camOff && cam.status === "error"}
+                aria-pressed={camOff}
+                className="ui-btn ui-btn-ghost h-9 shrink-0 justify-start gap-2 px-2 text-[0.8rem]"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M3 7h3l2-2h8l2 2h3v12H3z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                  {!camOff && <path d="M3 3l18 18" />}
+                </svg>
+                {camOff ? t.booth.cameraOn : t.booth.cameraOff}
+              </button>
+              <p className="min-w-0 text-xs leading-snug text-ink-soft landscape:px-2">
+                {t.booth.consent}
+              </p>
+            </div>
+            <p className="hidden text-xs leading-normal text-ink-mute landscape:block">
+              {t.booth.privacy}{" "}
+              <a
+                href="#/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  leave(onPrivacy);
+                }}
+                className="welcome-link whitespace-nowrap text-ink-soft"
+              >
+                {t.privacy.kicker}
+              </a>
+            </p>
           </div>
         </section>
       </main>

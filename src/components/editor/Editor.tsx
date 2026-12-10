@@ -19,6 +19,8 @@ interface Props {
   onHome: () => void;
   onBackToBooth: () => void;
   onNewSession: () => void;
+  onPrivacy: () => void;
+  onTerms: () => void;
 }
 
 type Tab = 'layout' | 'filter' | 'words';
@@ -26,7 +28,7 @@ const TABS: Tab[] = ['layout', 'filter', 'words'];
 const PAPERS: PaperStock[] = ['ivory', 'aged'];
 const PAPER_SWATCH: Record<PaperStock, string> = { ivory: '#f2ead6', aged: '#e3cfa3' };
 
-export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession }: Props) {
+export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession, onPrivacy, onTerms }: Props) {
   const { t } = useI18n();
   const { edition, setTemplate, setPaper, setFilter, setGrain, setText, setCaption, setPageLang } = editionApi;
   const [exporting, setExporting] = useState(false);
@@ -170,7 +172,7 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
         </div>
       </main>
 
-      <ExportDialog open={exporting} composition={composition} photos={photos} onClose={() => setExporting(false)} />
+      <ExportDialog open={exporting} composition={composition} photos={photos} onClose={() => setExporting(false)} onPrivacy={onPrivacy} onTerms={onTerms} />
     </div>
   );
 }

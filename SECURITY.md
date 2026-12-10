@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Please report security or privacy issues privately through GitHub's
-**Report a vulnerability** form on this repository (Security tab), once enabled,
+**Report a vulnerability** form on this repository (Security tab),
 rather than in a public issue. Do not include anyone's photographs in a report.
 
 ## Security model

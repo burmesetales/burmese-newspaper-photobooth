@@ -7,6 +7,7 @@ export const de: Messages = {
     titleEditor: 'Setzerei — ပုံရိပ် daily',
     titlePrivacy: 'Datenschutz & Sicherheit — ပုံရိပ် daily',
     titleTerms: 'Nutzungsbedingungen — ပုံရိပ် daily',
+    titleAbout: 'Über die Website — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Zeitungs-Fotokabine',
@@ -57,6 +58,16 @@ export const de: Messages = {
     layoutsSub: 'Vier Layouts · je drei oder vier Porträts',
     specimenNote: 'Die Muster zeigen gezeichnete Platzhalter. Ihre Ausgabe wird mit Ihren eigenen Fotos gesetzt.',
     specimenAlt: (name: string) => `Muster des Layouts „${name}“`,
+    layoutSelected: 'Ausgewählt',
+    layoutPreview: 'Größer ansehen',
+    layoutPreviewN: (name: string) => `Layout „${name}“ größer ansehen`,
+    layoutChosen: (name: string) => `Ihre Seite beginnt im Layout „${name}“. In der Setzerei können Sie es jederzeit ändern.`,
+    layoutUse: 'Dieses Layout verwenden',
+    layoutInUse: 'Für Ihre Seite ausgewählt',
+    layoutPrev: 'Vorheriges Layout',
+    layoutNext: 'Nächstes Layout',
+    layoutPreviewKicker: 'Layoutmuster',
+    footerNav: 'Über diese Website',
     footerPublisher: 'Herausgegeben von Ihrem Browser',
     footerNote: 'Für diese Ausgabe wurde kein einziges Foto hochgeladen.',
     footerEst: 'Bei keinem Postamt gemeldet · Gegr. MMXXVI',
@@ -113,6 +124,8 @@ export const de: Messages = {
     waiting: 'Warte auf die Kamerafreigabe',
     paused: 'Kamera pausiert, solange dieser Tab ausgeblendet war.',
     livePreview: 'Live-Kamerabild',
+    onDevice: 'Kamera an · bleibt auf diesem Gerät',
+    consent: 'Sie fotografieren jemand anderen? Fragen Sie vorher.',
   },
   cameraError: {
     stopPress: 'Eilmeldung',
@@ -182,6 +195,7 @@ export const de: Messages = {
     dlFiltered: (n: number) => `Foto ${n} mit Filter herunterladen`,
     dlOriginal: (n: number) => `Originalfoto ${n} herunterladen`,
     note: 'Auf diesem Gerät berechnet. Die Dateien landen direkt in Ihren Downloads – nichts wird hochgeladen.',
+    shareReminder: 'Bevor Sie teilen: Vergewissern Sie sich, dass alle Abgebildeten damit einverstanden sind.',
   },
   layouts: {
     'front-page': { name: 'Titelseite', blurb: 'Ein großes Aufmacherfoto, die übrigen Bilder in Spalten darunter.' },
@@ -313,6 +327,41 @@ export const de: Messages = {
     contact: {
       heading: 'Kontakt',
       body: 'Bei Fragen oder Bedenken zum Datenschutz wenden Sie sich über das GitHub-Repository des Projekts an den Betreiber.',
+      link: 'Repository öffnen',
+    },
+  },
+  about: {
+    kicker: 'Über die Website',
+    title: 'Über ပုံရိပ် daily',
+    updated: 'Zuletzt aktualisiert: 11. Dezember 2026',
+    intro: 'ပုံရိပ် daily ist eine kostenlose Fotokabine, die Ihre Porträts auf eine Zeitungsseite im Stil alter birmanischer Blätter setzt – direkt in Ihrem Browser.',
+    back: 'Zurück',
+    sections: [
+      {
+        heading: 'Was sie kann',
+        body: [
+          'Nehmen Sie mit Webcam oder Handykamera drei oder vier Fotos auf. Wählen Sie eines von vier Zeitungslayouts und einen Fotofilter, schreiben Sie Ihre eigene Schlagzeile und Bildunterschriften und laden Sie die fertige Seite als PNG-Bild herunter – oder jedes Foto einzeln.',
+        ],
+      },
+      {
+        heading: 'Vier Sprachen',
+        body: ['Website und gedruckte Seite gibt es auf Birmanisch, Englisch, Deutsch und Japanisch. In Schlagzeile und Bildunterschriften lassen sich diese Sprachen frei mischen.'],
+      },
+      {
+        heading: 'Wie sie gemacht ist',
+        body: [
+          'Die Website ist eine statische Webseite: Es gibt keine Konten, und Ihre Fotos werden auf Ihrem Gerät verarbeitet. Wie mit Ihren Daten umgegangen wird, steht unter „Datenschutz & Sicherheit“.',
+          'Schriften: Noto Serif Myanmar, Noto Sans Myanmar, Noto Serif JP, Noto Sans JP und Old Standard TT, alle unter der SIL Open Font License und von dieser Website ausgeliefert.',
+        ],
+      },
+      {
+        heading: 'Offener Quellcode',
+        body: ['Der Quellcode ist auf GitHub unter der MIT-Lizenz veröffentlicht.'],
+      },
+    ],
+    contact: {
+      heading: 'Kontakt',
+      body: 'Vorschläge und Fehlerberichte sind über das GitHub-Repository des Projekts willkommen.',
       link: 'Repository öffnen',
     },
   },

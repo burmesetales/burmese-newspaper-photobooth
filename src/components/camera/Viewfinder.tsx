@@ -9,6 +9,8 @@ interface Props {
   countdown: number | null;
   flashKey: number;
   shotLabel: string;
+  /** Which frames already hold a photograph, shown as dots beside the counter. */
+  taken: boolean[];
   children?: React.ReactNode;
   /** Camera turned off by the reader: show a notice and a way back on. */
   off?: { onTurnOn: () => void };
@@ -19,7 +21,7 @@ function Corner({ className }: { className: string }) {
 }
 
 /** Live camera preview dressed as a press-camera ground glass. */
-export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, shotLabel, children, off }: Props) {
+export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, shotLabel, taken, children, off }: Props) {
   const { t, num } = useI18n();
   const live = status === 'live';
   return (
@@ -45,9 +47,21 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
       </div>
 
       {live && (
-        <div className="fade-in pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:top-5">
-          <span className="text-sm leading-relaxed whitespace-nowrap text-paper">{shotLabel}</span>
-        </div>
+        <>
+          <div className="fade-in pointer-events-none absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:top-5">
+            <span className="text-sm leading-relaxed whitespace-nowrap text-paper">{shotLabel}</span>
+            <span className="flex gap-1" aria-hidden="true">
+              {taken.map((f, i) => (
+                <span key={i} className={`h-1.5 w-1.5 rounded-full border border-paper/80 ${f ? 'bg-paper' : ''}`} />
+              ))}
+            </span>
+          </div>
+          {/* Camera status, stated where the eye already is. */}
+          <div className="fade-in pointer-events-none absolute bottom-3 left-1/2 flex max-w-[calc(100%-5rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:bottom-5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-stamp ring-1 ring-paper/60" aria-hidden="true" />
+            <span className="truncate text-xs leading-relaxed text-paper">{t.booth.onDevice}</span>
+          </div>
+        </>
       )}
 
       {off && status === 'idle' ? (

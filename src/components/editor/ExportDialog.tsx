@@ -12,6 +12,8 @@ interface Props {
   composition: Composition;
   photos: Shot[];
   onClose: () => void;
+  onPrivacy: () => void;
+  onTerms: () => void;
 }
 
 type Rendered = { blob: Blob; url: string; w: number; h: number };
@@ -20,7 +22,7 @@ type Rendered = { blob: Blob; url: string; w: number; h: number };
  * Renders the edition at full resolution, shows that exact PNG for review,
  * and downloads the same bytes — so the preview is the file.
  */
-export function ExportDialog({ open, composition, photos, onClose }: Props) {
+export function ExportDialog({ open, composition, photos, onClose, onPrivacy, onTerms }: Props) {
   const { t, num } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [rendered, setRendered] = useState<Rendered | null>(null);
@@ -135,6 +137,8 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
                   {t.exportDialog.size(rendered.w, rendered.h, (rendered.blob.size / 1024 / 1024).toFixed(1))}
                 </p>
               )}
+              {/* A consent reminder at the moment the page leaves the site. */}
+              <p className="mt-3 border-l-2 border-ink pl-2.5 text-xs leading-normal text-ink-soft">{t.exportDialog.shareReminder}</p>
             </div>
 
             <div>
@@ -170,7 +174,28 @@ export function ExportDialog({ open, composition, photos, onClose }: Props) {
                 ))}
               </ul>
             </div>
-            <p className="mt-auto text-xs leading-normal text-ink-mute">{t.exportDialog.note}</p>
+            <div className="mt-auto text-xs leading-normal text-ink-mute">
+              <p>{t.exportDialog.note}</p>
+              <p className="mt-2 flex flex-wrap gap-x-3">
+                {[
+                  { href: '#/privacy', label: t.privacy.kicker, go: onPrivacy },
+                  { href: '#/terms', label: t.terms.kicker, go: onTerms },
+                ].map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onClose();
+                      l.go();
+                    }}
+                    className="welcome-link text-ink-soft"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </p>
+            </div>
           </aside>
         </div>
       </div>

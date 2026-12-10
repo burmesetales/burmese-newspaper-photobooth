@@ -9,6 +9,7 @@ export const en = {
     titleEditor: 'Composing Room — ပုံရိပ် daily',
     titlePrivacy: 'Privacy & Safety — ပုံရိပ် daily',
     titleTerms: 'Terms of Use — ပုံရိပ် daily',
+    titleAbout: 'About — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Newspaper Photobooth',
@@ -59,6 +60,16 @@ export const en = {
     layoutsSub: 'Four layouts · three or four portraits each',
     specimenNote: 'Specimens shown with illustrated stand-ins. Your edition is set with your own photographs.',
     specimenAlt: (name: string) => `Specimen of the ${name} layout`,
+    layoutSelected: 'Selected',
+    layoutPreview: 'View larger',
+    layoutPreviewN: (name: string) => `View the ${name} layout larger`,
+    layoutChosen: (name: string) => `Your page will start as ${name}. You can change it later while composing.`,
+    layoutUse: 'Use this layout',
+    layoutInUse: 'Selected for your page',
+    layoutPrev: 'Previous layout',
+    layoutNext: 'Next layout',
+    layoutPreviewKicker: 'Layout specimen',
+    footerNav: 'About this site',
     footerPublisher: 'Published by your browser',
     footerNote: 'No photographs were uploaded in the making of this edition.',
     footerEst: 'Registered at no post office · Est. MMXXVI',
@@ -115,6 +126,8 @@ export const en = {
     waiting: 'Waiting for camera permission',
     paused: 'Camera paused while this tab was hidden.',
     livePreview: 'Live camera preview',
+    onDevice: 'Camera on · stays on this device',
+    consent: 'Photographing someone else? Ask them first.',
   },
   cameraError: {
     stopPress: 'Stop press',
@@ -184,6 +197,7 @@ export const en = {
     dlFiltered: (n: number) => `Download photograph ${n} with the filter`,
     dlOriginal: (n: number) => `Download original photograph ${n}`,
     note: 'Rendered on this device. Files go straight to your downloads — nothing is uploaded.',
+    shareReminder: 'Before you share, check that everyone pictured is happy for the page to be shared.',
   },
   layouts: {
     'front-page': { name: 'Front Page', blurb: 'A commanding lead photograph with the rest in columns below.' },
@@ -315,6 +329,41 @@ export const en = {
     contact: {
       heading: 'Contact',
       body: 'For privacy questions or concerns, contact the operator through the project’s GitHub repository.',
+      link: 'Open the repository',
+    },
+  },
+  about: {
+    kicker: 'About',
+    title: 'About ပုံရိပ် daily',
+    updated: 'Last updated: 11 December 2026',
+    intro: 'ပုံရိပ် daily is a free photobooth that sets your portraits on a vintage Burmese-style newspaper page, right in your web browser.',
+    back: 'Back',
+    sections: [
+      {
+        heading: 'What it does',
+        body: [
+          'Take three or four photographs with a webcam or phone camera. Choose one of four newspaper layouts and a photo filter, write your own headline and captions, and download the finished page as a PNG image — or each photograph on its own.',
+        ],
+      },
+      {
+        heading: 'Four languages',
+        body: ['The site and the printed page are available in Burmese, English, German and Japanese. Your own headline and captions can mix these languages freely.'],
+      },
+      {
+        heading: 'How it is made',
+        body: [
+          'The site is a static web page: there are no accounts, and your photographs are processed on your device. How your data is handled is set out in Privacy & Safety.',
+          'Typefaces: Noto Serif Myanmar, Noto Sans Myanmar, Noto Serif JP, Noto Sans JP and Old Standard TT, all under the SIL Open Font License and served from this site.',
+        ],
+      },
+      {
+        heading: 'Open source',
+        body: ['The source code is published on GitHub under the MIT License.'],
+      },
+    ],
+    contact: {
+      heading: 'Contact',
+      body: 'Suggestions and bug reports are welcome through the project’s GitHub repository.',
       link: 'Open the repository',
     },
   },
