@@ -7,6 +7,7 @@ export const en = {
     titleHome: 'ပုံရိပ် daily · Newspaper Photobooth',
     titleBooth: 'The Booth — ပုံရိပ် daily',
     titleEditor: 'Composing Room — ပုံရိပ် daily',
+    titlePrivacy: 'Privacy policy — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Newspaper Photobooth',
@@ -209,6 +210,74 @@ export const en = {
     newspaper: 'Newspaper Print',
     'vintage-newspaper': 'Vintage Newspaper',
     halftone: 'Halftone Print',
+  },
+  welcome: {
+    kicker: 'Notice to readers',
+    title: 'Your photos stay with you',
+    lead: 'Before you step into the booth, here is how ပုံရိပ် daily handles your pictures.',
+    points: [
+      {
+        title: 'Made on your device',
+        body: 'Photos are taken and processed entirely in your browser. Filters, layouts and the finished page are all drawn on this device.',
+      },
+      {
+        title: 'Never uploaded',
+        body: 'Your photos are not sent to any server or outside service. They live only in this tab’s memory and disappear when you close it, unless you download them.',
+      },
+      {
+        title: 'Camera only when you ask',
+        body: 'The camera stays off until you open the booth, and your browser asks for your permission first. It switches off when you leave the booth.',
+      },
+      {
+        title: 'No tracking',
+        body: 'No accounts, cookies, analytics or adverts. The only thing remembered is your language choice, on this device.',
+      },
+    ],
+    continue: 'Continue',
+    policy: 'Read the full privacy policy',
+    note: 'This notice appears each time you open the site.',
+  },
+  privacy: {
+    kicker: 'The fine print',
+    title: 'Privacy policy',
+    intro: 'ပုံရိပ် daily is a photobooth that runs in your web browser. This page explains exactly what happens to your photos, and what — if anything — leaves your device.',
+    back: 'Back',
+    sections: [
+      {
+        heading: 'The camera',
+        body: [
+          'The camera is used only on the booth screen. Your browser asks for your permission before it starts, and you can refuse or withdraw that permission at any time in your browser settings.',
+          'Only video is requested, never sound. The live picture is shown on screen but not recorded; a still is kept only when you press the shutter.',
+          'The camera switches off when you leave the booth, and pauses while the page is in the background.',
+        ],
+      },
+      {
+        heading: 'Your photos',
+        body: [
+          'Every photo is processed in your browser: filters, layouts and the finished newspaper page are drawn on this device.',
+          'Photos are never uploaded. No server, and no outside service, receives any image data.',
+          'Photos are held only in this tab’s memory. They are erased when you start over, reload the page or close the tab. Nothing is saved to your device unless you choose to download it.',
+        ],
+      },
+      {
+        heading: 'What leaves your device',
+        body: [
+          'Opening the site loads its pages and fonts from the server that hosts it, as with any website. That server sees ordinary requests, including your IP address.',
+          'To show the weather in Yangon, the page asks Open-Meteo (api.open-meteo.com) for current conditions. The request contains only the fixed coordinates of Yangon — no photos and nothing about you — though, like any web request, it reveals your IP address to that service.',
+          'Nothing else is sent anywhere.',
+        ],
+      },
+      {
+        heading: 'What is stored on your device',
+        body: [
+          'Your language choice is kept in your browser’s local storage so the site opens in that language next time. Nothing else is stored: no cookies, no photos, no identifiers.',
+        ],
+      },
+      {
+        heading: 'No tracking',
+        body: ['There are no accounts, analytics, advertising or third-party trackers.'],
+      },
+    ],
   },
   languages: {
     en: 'English',

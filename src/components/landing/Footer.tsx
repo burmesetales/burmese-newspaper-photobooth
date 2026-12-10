@@ -2,7 +2,7 @@ import { useI18n } from '../../i18n';
 import { PUBLICATION } from '../../lib/publication';
 import { Fleuron } from '../ui/Ornament';
 
-export function Footer() {
+export function Footer({ onPrivacy }: { onPrivacy: () => void }) {
   const { t } = useI18n();
   return (
     <footer className="mt-10 pb-10">
@@ -22,6 +22,17 @@ export function Footer() {
           {t.landing.footerEst}
           <br />
           {t.landing.footerType}
+          <br />
+          <a
+            href="#/privacy"
+            onClick={(e) => {
+              e.preventDefault();
+              onPrivacy();
+            }}
+            className="welcome-link text-ink"
+          >
+            {t.privacy.title}
+          </a>
         </p>
       </div>
     </footer>

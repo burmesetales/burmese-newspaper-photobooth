@@ -5,6 +5,7 @@ export const de: Messages = {
     titleHome: 'ပုံရိပ် daily · Zeitungs-Fotokabine',
     titleBooth: 'Die Kabine — ပုံရိပ် daily',
     titleEditor: 'Setzerei — ပုံရိပ် daily',
+    titlePrivacy: 'Datenschutz — ပုံရိပ် daily',
   },
   brand: {
     sub: 'Zeitungs-Fotokabine',
@@ -207,6 +208,74 @@ export const de: Messages = {
     newspaper: 'Zeitungsdruck',
     'vintage-newspaper': 'Alte Zeitung',
     halftone: 'Rasterdruck',
+  },
+  welcome: {
+    kicker: 'Hinweis an die Leserschaft',
+    title: 'Ihre Fotos bleiben bei Ihnen',
+    lead: 'Bevor Sie die Kabine betreten: So geht ပုံရိပ် daily mit Ihren Bildern um.',
+    points: [
+      {
+        title: 'Auf Ihrem Gerät erstellt',
+        body: 'Fotos werden vollständig in Ihrem Browser aufgenommen und bearbeitet. Filter, Layouts und die fertige Seite entstehen auf diesem Gerät.',
+      },
+      {
+        title: 'Niemals hochgeladen',
+        body: 'Ihre Fotos werden an keinen Server und keinen externen Dienst gesendet. Sie liegen nur im Speicher dieses Tabs und verschwinden beim Schließen – es sei denn, Sie laden sie herunter.',
+      },
+      {
+        title: 'Kamera nur auf Ihren Wunsch',
+        body: 'Die Kamera bleibt aus, bis Sie die Kabine öffnen, und Ihr Browser fragt zuerst um Erlaubnis. Beim Verlassen der Kabine schaltet sie sich ab.',
+      },
+      {
+        title: 'Kein Tracking',
+        body: 'Keine Konten, Cookies, Analysen oder Werbung. Gespeichert wird nur Ihre Sprachwahl – auf diesem Gerät.',
+      },
+    ],
+    continue: 'Weiter',
+    policy: 'Vollständige Datenschutzerklärung lesen',
+    note: 'Dieser Hinweis erscheint bei jedem Öffnen der Website.',
+  },
+  privacy: {
+    kicker: 'Das Kleingedruckte',
+    title: 'Datenschutzerklärung',
+    intro: 'ပုံရိပ် daily ist eine Fotokabine, die in Ihrem Webbrowser läuft. Diese Seite erklärt genau, was mit Ihren Fotos geschieht und was – wenn überhaupt – Ihr Gerät verlässt.',
+    back: 'Zurück',
+    sections: [
+      {
+        heading: 'Die Kamera',
+        body: [
+          'Die Kamera wird nur in der Kabine verwendet. Ihr Browser fragt vor dem Start um Erlaubnis; Sie können sie verweigern oder jederzeit in den Browsereinstellungen widerrufen.',
+          'Angefordert wird nur Video, niemals Ton. Das Live-Bild wird angezeigt, aber nicht aufgezeichnet; ein Standbild entsteht nur, wenn Sie auslösen.',
+          'Die Kamera schaltet sich ab, wenn Sie die Kabine verlassen, und pausiert, solange die Seite im Hintergrund ist.',
+        ],
+      },
+      {
+        heading: 'Ihre Fotos',
+        body: [
+          'Jedes Foto wird in Ihrem Browser bearbeitet: Filter, Layouts und die fertige Zeitungsseite entstehen auf diesem Gerät.',
+          'Fotos werden niemals hochgeladen. Kein Server und kein externer Dienst erhält Bilddaten.',
+          'Fotos liegen nur im Speicher dieses Tabs. Sie werden gelöscht, wenn Sie neu beginnen, die Seite neu laden oder den Tab schließen. Auf Ihrem Gerät wird nichts gespeichert, außer Sie laden es herunter.',
+        ],
+      },
+      {
+        heading: 'Was Ihr Gerät verlässt',
+        body: [
+          'Beim Öffnen werden Seiten und Schriften vom Server geladen, der die Website bereitstellt – wie bei jeder Website. Dieser Server sieht gewöhnliche Anfragen, einschließlich Ihrer IP-Adresse.',
+          'Für das Wetter in Rangun fragt die Seite bei Open-Meteo (api.open-meteo.com) die aktuellen Bedingungen ab. Die Anfrage enthält nur die festen Koordinaten von Rangun – keine Fotos und nichts über Sie –, übermittelt aber wie jede Webanfrage Ihre IP-Adresse an diesen Dienst.',
+          'Sonst wird nichts gesendet.',
+        ],
+      },
+      {
+        heading: 'Was auf Ihrem Gerät gespeichert wird',
+        body: [
+          'Ihre Sprachwahl wird im lokalen Speicher Ihres Browsers abgelegt, damit die Website beim nächsten Mal in dieser Sprache öffnet. Sonst wird nichts gespeichert: keine Cookies, keine Fotos, keine Kennungen.',
+        ],
+      },
+      {
+        heading: 'Kein Tracking',
+        body: ['Es gibt keine Konten, keine Analysen, keine Werbung und keine Tracker von Drittanbietern.'],
+      },
+    ],
   },
   languages: {
     en: 'Englisch',

@@ -1052,3 +1052,72 @@
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
+
+/* ---- Privacy welcome notice ----------------------------------------
+   A boxed "notice to readers": double hairline frame, display headline,
+   four numbered points. Typography leans on the per-language leading
+   variables so Burmese and Japanese get room for their marks. */
+@layer components {
+  .welcome-sheet {
+    background: color-mix(in oklab, var(--color-paper-light) 70%, transparent);
+    border: 1px solid var(--color-ink);
+    padding: 4px;
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--color-ink) 8%, transparent), 0 18px 40px -28px color-mix(in oklab, var(--color-ink) 45%, transparent);
+  }
+  .welcome-inner {
+    border: 1px solid color-mix(in oklab, var(--color-ink) 45%, transparent);
+  }
+  .welcome-title {
+    font-size: clamp(1.9rem, 5.2vw, 3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  :lang(my) .welcome-title {
+    font-size: clamp(1.55rem, 4.4vw, 2.4rem);
+    line-height: 1.7;
+  }
+  :lang(ja) .welcome-title {
+    line-height: 1.4;
+  }
+  .welcome-lead {
+    font-size: 1.05rem;
+    line-height: var(--leading-relaxed, 1.6);
+  }
+  .welcome-num {
+    font-size: 1.6rem;
+    line-height: 1;
+    min-width: 1.4rem;
+  }
+  :lang(my) .welcome-num {
+    line-height: 1.5;
+  }
+  .welcome-point-title {
+    font-size: 1rem;
+    line-height: var(--leading-snug, 1.35);
+  }
+  .welcome-point-body,
+  .policy-body {
+    font-size: 0.93rem;
+    line-height: var(--leading-relaxed, 1.6);
+  }
+  .policy-body {
+    font-size: 1rem;
+  }
+  .welcome-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color 160ms ease, text-decoration-color 160ms ease;
+  }
+  .welcome-link:hover {
+    text-decoration-color: transparent;
+  }
+  .welcome-shield {
+    animation: pop-in 420ms var(--ease-out-soft) 180ms both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-shield {
+    animation: none;
+  }
+}

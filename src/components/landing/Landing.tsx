@@ -57,7 +57,7 @@ function scrollToId(id: string) {
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
-export function Landing({ onStart, onHome }: { onStart: () => void; onHome: () => void }) {
+export function Landing({ onStart, onHome, onPrivacy }: { onStart: () => void; onHome: () => void; onPrivacy: () => void }) {
   const { t } = useI18n();
   const [line1, line2] = t.landing.headline;
   return (
@@ -130,7 +130,7 @@ export function Landing({ onStart, onHome }: { onStart: () => void; onHome: () =
           <LayoutShowcase />
         </main>
 
-        <Footer />
+        <Footer onPrivacy={onPrivacy} />
       </div>
     </>
   );
