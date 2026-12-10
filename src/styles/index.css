@@ -271,8 +271,9 @@
   }
 }
 @keyframes print-line {
+  /* Generous top/bottom insets: Burmese marks and stacked letters overhang the line box. */
   0% {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(-60% 100% -60% 0);
     opacity: 0.35;
     filter: blur(1.2px);
   }
@@ -280,7 +281,7 @@
     filter: blur(0.3px);
   }
   100% {
-    clip-path: inset(0 -2% 0 0);
+    clip-path: inset(-60% -2% -60% 0);
     opacity: 1;
     filter: none;
   }
@@ -337,6 +338,12 @@
 /* Imperfect ink edges on display type (filter defined in Landing). */
 .ink-edge {
   filter: url(#ink-edge);
+}
+/* The displacement roughens Latin serifs nicely but breaks up the fine marks of
+   Burmese and the strokes of kanji, so headlines in those scripts print clean. */
+:lang(my) .lead-headline.ink-edge,
+:lang(ja) .lead-headline.ink-edge {
+  filter: none;
 }
 
 /* Specimens settle into place as they scroll into view, where supported. */

@@ -9,7 +9,7 @@ import { Masthead } from './Masthead';
 function InkFilters() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-      <filter id="ink-edge" x="-2%" y="-2%" width="104%" height="104%">
+      <filter id="ink-edge" x="-4%" y="-25%" width="108%" height="150%">
         <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n" />
         <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
       </filter>
