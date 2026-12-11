@@ -5,7 +5,6 @@ import './styles/index.css';
 import App from './App';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { I18nProvider } from './i18n';
-import { installPaperTexture } from './lib/paperTexture';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,5 +15,3 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
-
-installPaperTexture();

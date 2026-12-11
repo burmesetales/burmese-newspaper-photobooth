@@ -8,7 +8,13 @@
  * The SVG layers are rasterised natively into one fixed-size canvas, so memory
  * stays ~8 MB whatever the screen density. The tile is seamless (stitched
  * noise; folds and fibres wrap at the edges) and large enough that its repeat
- * isn't noticeable. Nothing is downloaded; if any step fails the flat paper stays.
+ * isn't noticeable.
+ *
+ * Not run when the site loads: drawing it blocks the page for ~0.4 s, which
+ * made the opening animations stutter. Its output is shipped as
+ * src/assets/paper.webp instead. To regenerate after changing it, run
+ * `(await import('/src/lib/paperTexture.ts')).installPaperTexture()` in the
+ * dev server's console and save the image the --paper-texture variable points to.
  */
 import { mulberry32 } from './random';
 

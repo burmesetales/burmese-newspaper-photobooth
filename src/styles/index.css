@@ -28,8 +28,9 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* Crumpled, flattened newsprint (generated at startup, see lib/paperTexture.ts). */
-    background: var(--paper-texture, none) 0 0 / 1400px 1400px repeat var(--color-paper);
+    /* Crumpled, flattened newsprint: a 22 KB tile drawn ahead of time by
+       lib/paperTexture.ts, so no texture work competes with the opening animations. */
+    background: url('../assets/paper.webp') 0 0 / 1400px 1400px repeat var(--color-paper);
   }
   /* Sheet edges darken a little, as old newsprint does. Sits behind all content. */
   body::before {
