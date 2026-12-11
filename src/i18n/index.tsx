@@ -81,18 +81,33 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const sketch = preloadLandmark(LANG_LANDMARK[l]);
     const html = document.documentElement;
     html.classList.add('page-turning');
-    // Turn about the left edge of the page, level with the middle of the screen.
-    root.style.transformOrigin = `0 ${Math.round(window.scrollY + window.innerHeight / 2)}px`;
-    const shade = (deg: number, b: number) => ({ transform: `perspective(2400px) rotateY(${deg}deg)`, filter: `brightness(${b})` });
-    const away = root.animate([shade(0, 1), shade(-88, 0.82)], { duration: 260, easing: 'cubic-bezier(0.55, 0, 0.8, 0.4)', fill: 'forwards' });
-    away.finished
-      .then(() => Promise.race([sketch, new Promise((r) => setTimeout(r, 350))]))
+    // A gentle fold across the middle of the screen, like a newspaper folded
+    // over and opened out again: the sheet tips back a little along the crease,
+    // the new edition shows as it opens.
+    root.style.transformOrigin = `50% ${Math.round(window.scrollY + window.innerHeight / 2)}px`;
+    const crease = document.createElement('div');
+    crease.className = 'fold-crease';
+    crease.setAttribute('aria-hidden', 'true');
+    document.body.append(crease);
+    const sheet = (deg: number, scale: number, o: number, b: number) => ({
+      transform: `perspective(1800px) rotateX(${deg}deg) scaleY(${scale})`,
+      opacity: o,
+      filter: `brightness(${b})`,
+    });
+    const soft = 'cubic-bezier(0.45, 0, 0.55, 1)';
+    const fold = root.animate([sheet(0, 1, 1, 1), sheet(10, 0.97, 0.45, 0.95)], { duration: 300, easing: soft, fill: 'forwards' });
+    crease.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: soft, fill: 'forwards' });
+    const cleanup = () => crease.remove();
+    fold.finished
+      .then(() => Promise.race([sketch, new Promise((r) => setTimeout(r, 300))]))
       .then(() => {
-        // The new edition is printed on the far side of the sheet.
         flushSync(() => setLangState(l));
-        away.cancel();
-        return root.animate([shade(88, 0.82), shade(0, 1)], { duration: 340, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' }).finished;
+        fold.cancel();
+        crease.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: soft, fill: 'forwards' });
+        return root.animate([sheet(-8, 0.97, 0.45, 0.95), sheet(0, 1, 1, 1)], { duration: 420, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' })
+          .finished;
       })
+      .finally(cleanup)
       .catch(() => setLangState(l))
       .finally(() => {
         root.style.transformOrigin = '';

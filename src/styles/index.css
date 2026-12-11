@@ -1182,11 +1182,27 @@
    A pen sketch printed faintly into the paper behind the lead story: toned
    down to sepia mono, multiplied into the paper and faded out towards the
    text so the headline always reads first. Decorative only. */
-/* While the page turns on a language change: no sideways scrollbar from the
-   swinging sheet, and the paper behind it shows as the next page. */
+/* While the page folds on a language change: no scrollbar from the tipping
+   sheet, and a soft crease shadow across the middle of the screen. */
 html.page-turning,
 html.page-turning body {
   overflow-x: clip;
+}
+.fold-crease {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 38%,
+    rgb(60 45 25 / 0.07) 47%,
+    rgb(40 30 15 / 0.16) 49.6%,
+    rgb(255 250 235 / 0.22) 50.4%,
+    rgb(60 45 25 / 0.05) 53%,
+    transparent 62%
+  );
 }
 .landmark-watermark {
   position: absolute;
