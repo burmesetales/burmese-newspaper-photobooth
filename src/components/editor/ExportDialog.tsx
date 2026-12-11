@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
-import { canvasToBlob, downloadBlob, timestampSlug } from '../../lib/download';
+import { canvasToBlob, downloadBlob, isInAppBrowser, timestampSlug } from '../../lib/download';
 import { jpegToA4Pdf } from '../../lib/pdf';
 import { hashString } from '../../lib/random';
 import { processFullPhoto } from '../../processing/filters';
@@ -31,6 +31,12 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
   const [busyPhoto, setBusyPhoto] = useState<number | null>(null);
   const [busyPdf, setBusyPdf] = useState(false);
   const slug = useRef(timestampSlug());
+  /**
+   * Files made ahead of the tap. Phones open the share sheet only straight from
+   * a tap, so the PDF and single photos are prepared once the page is printed.
+   */
+  const ready = useRef<{ pdf?: Promise<Blob>; photos: Map<string, Promise<Blob>> }>({ photos: new Map() });
+  const inApp = useRef(isInAppBrowser()).current;
 
   useEffect(() => {
     const d = ref.current;
@@ -46,6 +52,7 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
     setRendered(null);
     setError(false);
     slug.current = timestampSlug();
+    ready.current = { photos: new Map() };
     // Yield so the dialog paints its "printing" state first.
     const id = setTimeout(async () => {
       try {
@@ -70,37 +77,87 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
   }, [open, composition]);
 
   /** The same rendered page on an A4 sheet: decode the PNG, embed it as a JPEG. */
-  const downloadPdf = async () => {
-    if (!rendered) return;
-    setBusyPdf(true);
+  const makePdf = async (png: Blob) => {
     const canvas = document.createElement('canvas');
     try {
-      const bitmap = await createImageBitmap(rendered.blob);
+      const bitmap = await createImageBitmap(png);
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;
       canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
       bitmap.close();
       const jpeg = new Uint8Array(await (await canvasToBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer());
-      downloadBlob(jpegToA4Pdf(jpeg, canvas.width, canvas.height), `ponyeik-daily-${slug.current}.pdf`);
-    } catch (e) {
-      if (import.meta.env.DEV) console.error(e);
-      setError(true);
+      return jpegToA4Pdf(jpeg, canvas.width, canvas.height);
     } finally {
       canvas.width = canvas.height = 0;
-      setBusyPdf(false);
     }
   };
 
-  const downloadPhoto = async (i: number, filtered: boolean) => {
-    setBusyPhoto(i);
-    try {
+  const photoKey = (i: number, filtered: boolean) => `${i}:${filtered ? 'f' : 'o'}`;
+  const photoName = (i: number, filtered: boolean) =>
+    `ponyeik-photo-${i + 1}${filtered ? `-${composition.treatment.filter}` : '-original'}-${slug.current}.png`;
+  const makePhoto = (i: number, filtered: boolean) => {
+    const key = photoKey(i, filtered);
+    let p = ready.current.photos.get(key);
+    if (!p) {
       const src = photos[i];
       const canvas = filtered ? processFullPhoto(src, composition.treatment, hashString(src.id) ^ (i * 7919)) : src.image;
-      const blob = await canvasToBlob(canvas, 'image/png');
-      downloadBlob(blob, `ponyeik-photo-${i + 1}${filtered ? `-${composition.treatment.filter}` : '-original'}-${slug.current}.png`);
-    } finally {
-      setBusyPhoto(null);
+      p = canvasToBlob(canvas, 'image/png');
+      ready.current.photos.set(key, p);
     }
+    return p;
+  };
+
+  // Once the page is printed, quietly prepare the PDF, then each photograph, in idle time.
+  useEffect(() => {
+    if (!rendered) return;
+    let stop = false;
+    const idle = () =>
+      new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 800 }) : setTimeout(r, 50)));
+    const cache = ready.current;
+    (async () => {
+      await idle();
+      if (stop) return;
+      cache.pdf ??= makePdf(rendered.blob);
+      await cache.pdf.catch(() => {});
+      for (let i = 0; i < photos.length; i++)
+        for (const filtered of [true, false]) {
+          await idle();
+          if (stop || cache !== ready.current) return;
+          await makePhoto(i, filtered).catch(() => {});
+        }
+    })();
+    return () => {
+      stop = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rendered]);
+
+  /**
+   * Phones allow the share sheet only for a moment after the tap. A file made
+   * ahead is there at once; one still being made may need a second tap.
+   */
+  const save = async (made: Promise<Blob>, filename: string, setBusy: (b: boolean) => void) => {
+    setBusy(true);
+    try {
+      downloadBlob(await made, filename);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const downloadPdf = () => {
+    if (!rendered) return;
+    ready.current.pdf ??= makePdf(rendered.blob);
+    save(ready.current.pdf, `ponyeik-daily-${slug.current}.pdf`, setBusyPdf).catch((e) => {
+      if (import.meta.env.DEV) console.error(e);
+      setError(true);
+    });
+  };
+
+  const downloadPhoto = (i: number, filtered: boolean) => {
+    save(makePhoto(i, filtered), photoName(i, filtered), (b) => setBusyPhoto(b ? i : null)).catch((e) => {
+      if (import.meta.env.DEV) console.error(e);
+    });
   };
 
   return (
@@ -171,6 +228,11 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
               {rendered && (
                 <p className="mt-2 text-xs text-ink-mute">
                   {t.exportDialog.size(rendered.w, rendered.h, (rendered.blob.size / 1024 / 1024).toFixed(1))}
+                </p>
+              )}
+              {inApp && (
+                <p role="note" className="mt-3 border-l-2 border-stamp pl-2.5 text-xs leading-normal text-ink-soft">
+                  {t.exportDialog.inAppHint}
                 </p>
               )}
               {/* A consent reminder at the moment the page leaves the site. */}

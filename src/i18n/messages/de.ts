@@ -238,6 +238,7 @@ export const de: Messages = {
     dlOriginal: (n: number) => `Originalfoto ${n} herunterladen`,
     note: 'Auf diesem Gerät berechnet. Die Dateien landen direkt in Ihren Downloads – nichts wird hochgeladen.',
     shareReminder: 'Bevor Sie teilen: Vergewissern Sie sich, dass alle Abgebildeten damit einverstanden sind.',
+    inAppHint: 'Der Browser dieser App speichert womöglich keine Dateien. Öffnen Sie die Seite in Safari oder Chrome, oder halten Sie die Vorschau gedrückt, um sie zu sichern.',
   },
   layouts: {
     'front-page': { name: 'Titelseite', blurb: 'Ein großes Aufmacherfoto, die übrigen Bilder in Spalten darunter.' },

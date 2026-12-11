@@ -240,6 +240,7 @@ export const en = {
     dlOriginal: (n: number) => `Download original photograph ${n}`,
     note: 'Rendered on this device. Files go straight to your downloads — nothing is uploaded.',
     shareReminder: 'Before you share, check that everyone pictured is happy for the page to be shared.',
+    inAppHint: 'This app’s built-in browser may not save files. Open the page in Safari or Chrome, or press and hold the preview to save it.',
   },
   layouts: {
     'front-page': { name: 'Front Page', blurb: 'A commanding lead photograph with the rest in columns below.' },
