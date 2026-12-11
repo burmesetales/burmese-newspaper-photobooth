@@ -81,8 +81,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const sketch = preloadLandmark(LANG_LANDMARK[l]);
     const html = document.documentElement;
     html.classList.add('page-turning');
-    // A gentle fold across the middle of the screen, like a newspaper folded
-    // over and opened out again: the sheet tips back a little along the crease,
+    // A gentle fold down the middle of the screen, like a newspaper folded
+    // over and opened out again: the sheet tips a little about the crease,
     // the new edition shows as it opens.
     root.style.transformOrigin = `50% ${Math.round(window.scrollY + window.innerHeight / 2)}px`;
     const crease = document.createElement('div');
@@ -90,7 +90,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     crease.setAttribute('aria-hidden', 'true');
     document.body.append(crease);
     const sheet = (deg: number, scale: number, o: number, b: number) => ({
-      transform: `perspective(1800px) rotateX(${deg}deg) scaleY(${scale})`,
+      transform: `perspective(1800px) rotateY(${deg}deg) scaleX(${scale})`,
       opacity: o,
       filter: `brightness(${b})`,
     });
