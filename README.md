@@ -104,3 +104,14 @@ The code is released under the [MIT License](LICENSE).
 The bundled fonts keep their own licences: Noto Serif Myanmar, Noto Sans Myanmar and Old Standard TT
 are distributed under the SIL Open Font License 1.1 (via Fontsource). Weather data comes from
 [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+### Photo credits
+
+The four landmark sketches in `src/assets/landmarks/` (Shwedagon Pagoda, Elizabeth Tower,
+Cologne Cathedral and Shibuya Crossing) were redrawn as pen-and-ink sketches by Min Khant Thaw,
+using reference photographs found online. The original photographs belong to their photographers
+and are not included in this repository. The sketches are not covered by the MIT License.
+
+If you took one of these photographs and would like to be credited by name, or would like the
+sketch removed, please [open an issue](https://github.com/burmesetales/burmese-newspaper-photobooth/issues)
+and it will be done promptly.
