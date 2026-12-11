@@ -2,7 +2,7 @@
  * The page's crumpled-newsprint background, generated once in the browser.
  *
  * Layers, faintest first: a broad, smooth relief (the sheet never lies quite
- * flat), uneven yellowing, a network of pressed-flat fold lines (each a soft
+ * flat), finer wrinkling, uneven yellowing, a network of pressed-flat fold lines (each a soft
  * shadow with a highlight beside it), and loose paper fibres.
  *
  * The SVG layers are rasterised natively into one fixed-size canvas, so memory
@@ -34,6 +34,16 @@ const RELIEF = svg(`
     </feDiffuseLighting>
   </filter>
   <rect width="100%" height="100%" filter="url(#f)"/>`);
+
+/** Finer, tighter wrinkling from being crumpled in the hand. */
+const WRINKLE = svg(`
+  <filter id="w" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0075 0.009" numOctaves="4" seed="27" stitchTiles="stitch"/>
+    <feDiffuseLighting surfaceScale="3.2" diffuseConstant="1" lighting-color="#fff">
+      <feDistantLight azimuth="235" elevation="48"/>
+    </feDiffuseLighting>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#w)"/>`);
 
 /** Uneven yellowing of the stock. */
 const MOTTLE = svg(`
@@ -80,13 +90,13 @@ function drawFolds(ctx: CanvasRenderingContext2D) {
       y += Math.sin(a) * seg;
       travelled += seg;
       pts.push([x, y]);
-      if (rnd() < 0.12 && folds.length < 70) folds.push(walkBranch(x, y, a + (rnd() < 0.5 ? 1 : -1) * (0.6 + rnd() * 0.7)));
+      if (rnd() < 0.16 && folds.length < 170) folds.push(walkBranch(x, y, a + (rnd() < 0.5 ? 1 : -1) * (0.6 + rnd() * 0.7)));
     }
     return pts;
   };
   const walkBranch = (x: number, y: number, a: number) => walk(x, y, a, 60 + rnd() * 180);
 
-  for (let i = 0; i < 18; i++) folds.push(walk(rnd() * TILE, rnd() * TILE, rnd() * Math.PI * 2, 260 + rnd() * 620));
+  for (let i = 0; i < 38; i++) folds.push(walk(rnd() * TILE, rnd() * TILE, rnd() * Math.PI * 2, 260 + rnd() * 620));
 
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -95,7 +105,7 @@ function drawFolds(ctx: CanvasRenderingContext2D) {
     // Broad shade on one face of the fold…
     ctx.save();
     ctx.filter = 'blur(6px)';
-    ctx.strokeStyle = `rgba(105,78,38,${0.05 * depth})`;
+    ctx.strokeStyle = `rgba(105,78,38,${0.06 * depth})`;
     ctx.lineWidth = 14;
     ctx.translate(4, 5);
     strokeWrapped(ctx, pts);
@@ -103,7 +113,7 @@ function drawFolds(ctx: CanvasRenderingContext2D) {
     // …the crease itself…
     ctx.save();
     ctx.filter = 'blur(0.6px)';
-    ctx.strokeStyle = `rgba(95,70,34,${0.16 * depth})`;
+    ctx.strokeStyle = `rgba(95,70,34,${0.19 * depth})`;
     ctx.lineWidth = 1.1;
     strokeWrapped(ctx, pts);
     // …and the lit edge beside it.
@@ -141,10 +151,11 @@ function drawFibres(ctx: CanvasRenderingContext2D) {
 }
 
 async function build(): Promise<string> {
-  const [relief, mottle] = await Promise.all([loadImage(RELIEF), loadImage(MOTTLE)]);
+  const [relief, wrinkle, mottle] = await Promise.all([loadImage(RELIEF), loadImage(WRINKLE), loadImage(MOTTLE)]);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = TILE;
-  const ctx = canvas.getContext('2d');
+  // Drawn on the CPU: the many blurred folds can exhaust a GPU canvas, which then comes out blank.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('No 2D context');
 
   ctx.fillStyle = '#efe5cf';
@@ -157,6 +168,13 @@ async function build(): Promise<string> {
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = 0.06;
   ctx.drawImage(relief, 0, 0);
+
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = 0.1;
+  ctx.drawImage(wrinkle, 0, 0);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = 0.05;
+  ctx.drawImage(wrinkle, 0, 0);
 
   ctx.globalCompositeOperation = 'multiply';
   ctx.globalAlpha = 0.28;

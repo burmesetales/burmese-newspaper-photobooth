@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { flushSync } from 'react-dom';
 import { loadJapaneseFonts } from '../lib/fonts';
 import { toMyanmarDigits } from '../lib/myanmar';
-import { leaveCrease } from '../lib/paperCrease';
 import { LANG_LANDMARK, preloadLandmark } from '../render/landmarks';
 import { de } from './messages/de';
 import { en, type Messages } from './messages/en';
@@ -74,47 +73,22 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     const root = document.getElementById('root');
     if (l === current.current) return;
-    // Mid-turn, or no motion wanted: switch straight away. Nothing is remounted
+    // Mid-change, or no motion wanted: switch straight away. Nothing is remounted
     // either way, so the camera and the reader's edits are untouched.
     if (turning.current || reducedMotion() || !root?.animate) return setLangState(l);
     turning.current = true;
-    // The next edition's sketch starts loading while the page turns.
+    // The next edition's sketch starts loading while the page fades out.
     const sketch = preloadLandmark(LANG_LANDMARK[l]);
-    const html = document.documentElement;
-    html.classList.add('page-turning');
-    // A gentle fold down the middle of the screen, like a newspaper folded
-    // over and opened out again: the sheet tips a little about the crease,
-    // the new edition shows as it opens.
-    root.style.transformOrigin = `50% ${Math.round(window.scrollY + window.innerHeight / 2)}px`;
-    const crease = document.createElement('div');
-    crease.className = 'fold-crease';
-    crease.setAttribute('aria-hidden', 'true');
-    document.body.append(crease);
-    const sheet = (deg: number, scale: number, o: number, b: number) => ({
-      transform: `perspective(1800px) rotateY(${deg}deg) scaleX(${scale})`,
-      opacity: o,
-      filter: `brightness(${b})`,
-    });
-    const soft = 'cubic-bezier(0.45, 0, 0.55, 1)';
-    const fold = root.animate([sheet(0, 1, 1, 1), sheet(10, 0.97, 0.45, 0.95)], { duration: 300, easing: soft, fill: 'forwards' });
-    crease.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: soft, fill: 'forwards' });
-    const cleanup = () => crease.remove();
-    fold.finished
+    const out = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+    out.finished
       .then(() => Promise.race([sketch, new Promise((r) => setTimeout(r, 300))]))
       .then(() => {
         flushSync(() => setLangState(l));
-        fold.cancel();
-        // The fold leaves its crease in the paper for the rest of the visit.
-        leaveCrease();
-        crease.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: soft, fill: 'forwards' });
-        return root.animate([sheet(-8, 0.97, 0.45, 0.95), sheet(0, 1, 1, 1)], { duration: 420, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' })
-          .finished;
+        out.cancel();
+        return root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }).finished;
       })
-      .finally(cleanup)
       .catch(() => setLangState(l))
       .finally(() => {
-        root.style.transformOrigin = '';
-        html.classList.remove('page-turning');
         turning.current = false;
       });
   }, []);
