@@ -42,6 +42,41 @@ export function preloadLandmark(id: LandmarkId): Promise<void> {
   return entry.ready;
 }
 
+/**
+ * The sketch drawn once into a bitmap image, for showing on the page. Each
+ * sketch holds thousands of pen strokes, and Safari repaints an SVG image
+ * stroke by stroke whenever its part of the page repaints; a bitmap costs
+ * nothing to repaint. The canvas renderer keeps using the SVG, so exports
+ * stay sharp. Resolves to an object URL, or the SVG's own URL if drawing fails.
+ */
+const bitmaps = new Map<string, Promise<string>>();
+export function landmarkImageUrl(id: LandmarkId, width = 1280): Promise<string> {
+  const key = `${id}|${width}`;
+  let p = bitmaps.get(key);
+  if (!p) {
+    p = preloadLandmark(id)
+      .then(async () => {
+        const img = preloaded.get(id)!.img;
+        if (!img.naturalWidth) throw new Error('empty');
+        const k = Math.min(1, width / img.naturalWidth);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k);
+        c.height = Math.round(img.naturalHeight * k);
+        const ctx = c.getContext('2d')!;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        // WebP where the browser can encode it, PNG otherwise (Safari).
+        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.85));
+        c.width = c.height = 0;
+        if (!blob) throw new Error('encode');
+        return URL.createObjectURL(blob);
+      })
+      .catch(() => LANDMARK_URL[id]);
+    bitmaps.set(key, p);
+  }
+  return p;
+}
+
 export type BgTreatment = 'mono' | 'sepia' | 'halftone' | 'original';
 export const BG_TREATMENTS: BgTreatment[] = ['mono', 'sepia', 'halftone', 'original'];
 /** Print treatments reuse the photo filters, so backgrounds print like the portraits. */

@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react';
+import { LandmarkImage } from '../ui/LandmarkImage';
 import { LANGS, useI18n } from '../../i18n';
 import {
   BG_TREATMENTS,
   LANDMARK_IDS,
-  LANDMARK_URL,
   LANG_LANDMARK,
   readUpload,
   UPLOAD_ACCEPT,
@@ -105,7 +105,7 @@ export function BackgroundPanel({ editionApi }: { editionApi: EditionApi }) {
                   className="swatch flex min-w-0 flex-col gap-1 p-1 text-left"
                 >
                   <span className="swatch-img block aspect-square overflow-hidden">
-                    <img src={LANDMARK_URL[id]} alt="" className="h-full w-full object-cover grayscale-[0.4] sepia-[0.25]" draggable={false} />
+                    <LandmarkImage id={id} width={360} className="h-full w-full object-cover grayscale-[0.4] sepia-[0.25]" />
                   </span>
                   <span className="px-0.5 text-[0.72rem] leading-snug">{t.landmarks[id].name}</span>
                 </button>

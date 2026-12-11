@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../i18n';
-import { LANG_LANDMARK, preloadLandmark } from '../../render/landmarks';
+import { LANG_LANDMARK, landmarkImageUrl } from '../../render/landmarks';
 import { AppHeader } from '../ui/AppHeader';
 import { ShieldIcon } from './ShieldIcon';
 
@@ -26,7 +26,7 @@ export function Welcome({ onContinue, onPolicy, onTerms }: Props) {
 
   // Fetch the front page's sketch while the notice is read, so it's there on Continue.
   useEffect(() => {
-    preloadLandmark(LANG_LANDMARK[lang]);
+    landmarkImageUrl(LANG_LANDMARK[lang]);
   }, [lang]);
 
   return (

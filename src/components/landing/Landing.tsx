@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import type { TemplateId } from '../../render/types';
 import { AppHeader } from '../ui/AppHeader';
+import { LandmarkImage } from '../ui/LandmarkImage';
 import { Ornament } from '../ui/Ornament';
 import { Footer } from './Footer';
 import { LayoutShowcase } from './LayoutShowcase';
-import { LANDMARK_IDS, LANDMARK_URL, LANG_LANDMARK, preloadLandmark, type LandmarkId } from '../../render/landmarks';
+import { LANDMARK_IDS, LANG_LANDMARK, preloadLandmark, type LandmarkId } from '../../render/landmarks';
 
 /** Where each sketch's landmark sits, so the right-half crop keeps it in view. */
 const WATERMARK_FOCUS: Record<LandmarkId, string> = {
@@ -15,18 +16,6 @@ const WATERMARK_FOCUS: Record<LandmarkId, string> = {
   shwedagon: '50% 50%',
 };
 import { Masthead } from './Masthead';
-
-/** Slightly roughened ink edges, referenced by `.ink-edge` in CSS. */
-function InkFilters() {
-  return (
-    <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-      <filter id="ink-edge" x="-4%" y="-25%" width="108%" height="150%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
-  );
-}
 
 function HowItWorks() {
   const { t, num } = useI18n();
@@ -121,7 +110,6 @@ export function Landing({
       </AppHeader>
 
       <div className="front-page mx-auto max-w-7xl overflow-x-clip px-4 sm:px-8">
-        <InkFilters />
         <Masthead />
 
         <main>
@@ -129,19 +117,16 @@ export function Landing({
             {/* Lead story: runs from the left edge of the grid, full column width. */}
             <article className="@container relative isolate min-w-0 lg:pr-10 xl:pr-14">
               {/* The edition's landmark, printed faintly into the paper behind the lead story. */}
-              <img
+              <LandmarkImage
                 key={lang}
-                src={LANDMARK_URL[LANG_LANDMARK[lang]]}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
+                id={LANG_LANDMARK[lang]}
                 className="landmark-watermark"
                 style={{ ['--lm-pos' as string]: WATERMARK_FOCUS[LANG_LANDMARK[lang]] }}
               />
               <p className="paper-in kicker mb-2 text-ink-mute" style={{ ['--d' as string]: '550ms' }}>
                 {t.landing.kicker}
               </p>
-              <h1 className="lead-headline ink-edge font-display font-black text-ink">
+              <h1 className="lead-headline font-display font-black text-ink">
                 <span className="print-line block" style={{ fontSize: 'clamp(1.85rem, 7.1cqi, 4.75rem)', ['--d' as string]: '650ms' }}>
                   {line1.map((p, i) => (
                     <span key={i}>

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { flushSync } from 'react-dom';
 import { loadJapaneseFonts } from '../lib/fonts';
 import { toMyanmarDigits } from '../lib/myanmar';
-import { LANG_LANDMARK, preloadLandmark } from '../render/landmarks';
+import { LANG_LANDMARK, landmarkImageUrl } from '../render/landmarks';
 import { de } from './messages/de';
 import { en, type Messages } from './messages/en';
 import { ja } from './messages/ja';
@@ -78,7 +78,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (turning.current || reducedMotion() || !root?.animate) return setLangState(l);
     turning.current = true;
     // The next edition's sketch starts loading while the page fades out.
-    const sketch = preloadLandmark(LANG_LANDMARK[l]);
+    const sketch = landmarkImageUrl(LANG_LANDMARK[l]);
     const out = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
     out.finished
       .then(() => Promise.race([sketch, new Promise((r) => setTimeout(r, 300))]))

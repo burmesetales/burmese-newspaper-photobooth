@@ -15,7 +15,7 @@ export function Masthead() {
       {/* Title set flush left; the date & weather ear sits to its right (below it on phones). */}
       <div className="@container grid grid-cols-1 items-center gap-y-3 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-6 md:py-5">
         <div className="flex min-w-0 items-center gap-[3cqi] text-left">
-          <p className="ink-edge whitespace-nowrap text-ink" lang="my" aria-hidden="true">
+          <p className="whitespace-nowrap text-ink" lang="my" aria-hidden="true">
             <span
               className="ink-press inline-flex items-baseline justify-start pt-[0.3em] md:pt-[0.1em] text-[min(19cqi,5.75rem)] md:text-[min(9.6cqi,8.5rem)]"
               style={{ ['--d' as string]: '120ms' }}
