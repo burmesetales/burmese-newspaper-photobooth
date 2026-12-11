@@ -15,15 +15,11 @@ export type FilterId =
   | 'portra'
   | 'fuji'
   | 'vintage-film'
-  | 'disposable'
-  | 'retro-90s'
   | 'grainy'
   | 'faded'
   | 'cinematic'
   | 'warm-vintage'
   | 'cool'
-  | 'dreamy'
-  | 'high-contrast'
   | 'bw'
   | 'classic-mono'
   | 'sepia'
@@ -57,14 +53,6 @@ interface Recipe {
   white?: number;
   vignette?: number;
   vignetteColor?: RGB;
-  /** Bloom: a blurred copy screened over the image. */
-  glow?: number;
-  /** Red/blue channel offset in layout units (cheap-lens fringing). */
-  chroma?: number;
-  /** Orange light leak bleeding in from one edge. */
-  leak?: number;
-  /** Orange LED date imprint in the corner. */
-  dateStamp?: boolean;
   /** Print screen. */
   screen?: { kind: 'dots' | 'lines' | 'cmyk'; units: number; ink?: RGB; mottle?: boolean };
 }
@@ -110,30 +98,6 @@ export const FILTERS: Record<FilterId, Recipe> = {
     black: 40,
     white: 232,
     vignette: 0.32,
-  },
-  disposable: {
-    category: 'film',
-    grain: 0.3,
-    gains: [1.02, 1.05, 0.88],
-    exposure: 1.14,
-    sat: 1.32,
-    contrast: 0.5,
-    black: 10,
-    vignette: 0.5,
-    leak: 0.55,
-    dateStamp: true,
-  },
-  'retro-90s': {
-    category: 'film',
-    grain: 0.24,
-    gains: [1.06, 0.95, 1.05],
-    sat: 1.06,
-    split: { shadows: [-6, 0, 18], highlights: [16, 6, -6] },
-    contrast: 0.08,
-    black: 24,
-    chroma: 1.4,
-    glow: 0.18,
-    vignette: 0.2,
   },
   grainy: {
     category: 'film',
@@ -189,26 +153,6 @@ export const FILTERS: Record<FilterId, Recipe> = {
     black: 10,
     vignetteColor: [0, 10, 25],
     vignette: 0.14,
-  },
-  dreamy: {
-    category: 'colour',
-    grain: 0.05,
-    exposure: 1.12,
-    sat: 0.8,
-    split: { shadows: [12, 0, 16], highlights: [14, 6, 10] },
-    contrast: -0.22,
-    black: 42,
-    white: 252,
-    glow: 0.6,
-  },
-  'high-contrast': {
-    category: 'colour',
-    grain: 0.1,
-    sat: 1.38,
-    contrast: 1,
-    black: 0,
-    white: 255,
-    vignette: 0.22,
   },
   // ---- Classic photography -----------------------------------------
   bw: {
@@ -331,11 +275,10 @@ function toneLUT(contrast: number, black: number, white: number): Uint8ClampedAr
 }
 
 /** The colour pipeline: cast → exposure → (mono ramp | saturation + split tone) → curve. */
-function applyColour(ctx: CanvasRenderingContext2D, w: number, h: number, r: Recipe, unitPx: number) {
+function applyColour(ctx: CanvasRenderingContext2D, w: number, h: number, r: Recipe) {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
-  const src = r.chroma ? new Uint8ClampedArray(d) : d;
-  const shift = r.chroma ? Math.max(1, Math.round(r.chroma * unitPx)) : 0;
+  const src = d;
   const [gr, gg, gb] = r.gains ?? [1, 1, 1];
   const ex = r.exposure ?? 1;
   const kr = gr * ex;
@@ -350,18 +293,9 @@ function applyColour(ctx: CanvasRenderingContext2D, w: number, h: number, r: Rec
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      let R: number;
-      let B: number;
-      if (shift) {
-        R = src[(y * w + Math.min(w - 1, x + shift)) * 4];
-        B = src[(y * w + Math.max(0, x - shift)) * 4 + 2];
-      } else {
-        R = src[i];
-        B = src[i + 2];
-      }
-      R *= kr;
+      let R = src[i] * kr;
       let G = src[i + 1] * kg;
-      B *= kb;
+      let B = src[i + 2] * kb;
 
       if (mono && ramp) {
         const l = Math.min(255, mono[0] * R + mono[1] * G + mono[2] * B);
@@ -405,56 +339,6 @@ function applyVignette(ctx: CanvasRenderingContext2D, w: number, h: number, stre
   ctx.save();
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-  ctx.restore();
-}
-
-/** Bloom: downsample (a cheap, scale-independent blur), then screen it back. */
-function applyGlow(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, amount: number, unitPx: number) {
-  const k = Math.max(4, 14 * unitPx);
-  const small = createCanvas(canvas.width / k, canvas.height / k);
-  const s = ctx2d(small);
-  s.imageSmoothingQuality = 'high';
-  s.drawImage(canvas, 0, 0, small.width, small.height);
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = amount;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
-  ctx.restore();
-}
-
-/** Warm light leak from a seeded edge, as when a disposable's back was opened too soon. */
-function applyLeak(ctx: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const rand = mulberry32(seed ^ 0x1eaf);
-  const left = rand() > 0.5;
-  const cy = h * (0.2 + rand() * 0.6);
-  const x = left ? -w * 0.1 : w * 1.1;
-  const g = ctx.createRadialGradient(x, cy, 0, x, cy, Math.max(w, h) * 0.75);
-  g.addColorStop(0, `rgba(255,120,40,${amount})`);
-  g.addColorStop(0.35, `rgba(255,70,30,${amount * 0.45})`);
-  g.addColorStop(1, 'rgba(255,60,20,0)');
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  ctx.restore();
-}
-
-/** Orange LED date imprint, bottom right. */
-function applyDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, unitPx: number, when: number) {
-  const d = new Date(when);
-  const p = (n: number) => String(n).padStart(2, '0');
-  const text = `'${String(d.getFullYear()).slice(2)}  ${p(d.getMonth() + 1)}  ${p(d.getDate())}`;
-  const size = Math.max(7, Math.min(w, h) * 0.065);
-  ctx.save();
-  ctx.font = `700 ${size}px "Courier New", Courier, monospace`;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = 'rgba(255,110,20,0.9)';
-  ctx.shadowBlur = Math.max(1, 2.5 * unitPx);
-  ctx.fillStyle = 'rgb(255,150,50)';
-  ctx.fillText(text, w - size * 0.9, h - size * 0.8);
   ctx.restore();
 }
 
@@ -656,16 +540,13 @@ export function processPhoto(
   const w = base.width;
   const h = base.height;
 
-  applyColour(ctx, w, h, r, unitPx);
-  if (r.glow) applyGlow(ctx, base, r.glow, unitPx);
-  if (r.leak) applyLeak(ctx, w, h, r.leak, seed);
+  applyColour(ctx, w, h, r);
   applyVignette(ctx, w, h, r.vignette ?? 0, r.vignetteColor);
 
   let out = base;
   if (r.screen) out = applyScreen(base, r.screen, unitPx, seed);
   const octx = ctx2d(out);
   applyGrain(octx, w, h, t.grain, unitPx, seed, !!r.dust);
-  if (r.dateStamp) applyDateStamp(octx, w, h, unitPx, src.takenAt ?? Date.now());
   return out;
 }
 
