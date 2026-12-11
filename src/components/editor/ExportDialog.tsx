@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
 import { canvasToBlob, downloadBlob, timestampSlug } from '../../lib/download';
+import { jpegToA4Pdf } from '../../lib/pdf';
 import { hashString } from '../../lib/random';
 import { processFullPhoto } from '../../processing/filters';
 import { renderForExport } from '../../render/compose';
@@ -28,6 +29,7 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
   const [rendered, setRendered] = useState<Rendered | null>(null);
   const [error, setError] = useState(false);
   const [busyPhoto, setBusyPhoto] = useState<number | null>(null);
+  const [busyPdf, setBusyPdf] = useState(false);
   const slug = useRef(timestampSlug());
 
   useEffect(() => {
@@ -66,6 +68,28 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
       if (url) URL.revokeObjectURL(url);
     };
   }, [open, composition]);
+
+  /** The same rendered page on an A4 sheet: decode the PNG, embed it as a JPEG. */
+  const downloadPdf = async () => {
+    if (!rendered) return;
+    setBusyPdf(true);
+    const canvas = document.createElement('canvas');
+    try {
+      const bitmap = await createImageBitmap(rendered.blob);
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const jpeg = new Uint8Array(await (await canvasToBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer());
+      downloadBlob(jpegToA4Pdf(jpeg, canvas.width, canvas.height), `ponyeik-daily-${slug.current}.pdf`);
+    } catch (e) {
+      if (import.meta.env.DEV) console.error(e);
+      setError(true);
+    } finally {
+      canvas.width = canvas.height = 0;
+      setBusyPdf(false);
+    }
+  };
 
   const downloadPhoto = async (i: number, filtered: boolean) => {
     setBusyPhoto(i);
@@ -131,6 +155,18 @@ export function ExportDialog({ open, composition, photos, onClose, onPrivacy, on
                   <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 </svg>
                 {t.exportDialog.download}
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn-outline mt-2 h-11 w-full text-[0.9rem]"
+                disabled={!rendered || busyPdf}
+                aria-busy={busyPdf}
+                onClick={downloadPdf}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8.5h4.5M6 11h4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+                {busyPdf ? t.exportDialog.pdfBusy : t.exportDialog.downloadPdf}
               </button>
               {rendered && (
                 <p className="mt-2 text-xs text-ink-mute">

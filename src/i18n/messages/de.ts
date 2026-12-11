@@ -51,7 +51,7 @@ export const de: Messages = {
       { title: 'Kamera erlauben', body: 'Erlauben Sie den Kamerazugriff. Aufgenommen wird erst, wenn Sie auslösen.' },
       { title: 'Fotos aufnehmen', body: 'Posieren Sie für drei oder vier Bilder, jeweils nach einem kurzen Countdown.' },
       { title: 'Zeitungslayout wählen', body: 'Layout wählen, Schlagzeile schreiben und einen Filter aussuchen.' },
-      { title: 'Als PNG speichern', body: 'Laden Sie die fertige Ausgabe herunter – oder jedes Foto einzeln.' },
+      { title: 'Als PNG oder PDF speichern', body: 'Laden Sie die fertige Ausgabe als Bild oder A4-PDF herunter – oder jedes Foto einzeln.' },
     ],
     stepN: (n: number) => `Schritt ${n}`,
     layoutsHeading: 'Zeitungslayouts',
@@ -188,6 +188,8 @@ export const de: Messages = {
     failed: 'Der Druck ist fehlgeschlagen. Bitte erneut versuchen oder ein anderes Layout wählen.',
     finalAlt: 'Fertige Zeitungsseite, genau so, wie sie heruntergeladen wird',
     download: 'PNG herunterladen',
+    downloadPdf: 'PDF herunterladen · A4',
+    pdfBusy: 'PDF wird erstellt …',
     size: (w: number, h: number, mb: string) => `${w} × ${h} px · ${mb.replace('.', ',')} MB PNG`,
     individual: 'Einzelne Fotos',
     withFilter: 'Mit Filter',
@@ -273,7 +275,7 @@ export const de: Messages = {
       {
         heading: 'Wo Ihre Fotos verarbeitet werden',
         body: [
-          'Alles geschieht in Ihrem Browser, auf Ihrem Gerät: Aufnahme, Filter, Satz der Zeitungsseite und Erstellen der PNG-Datei.',
+          'Alles geschieht in Ihrem Browser, auf Ihrem Gerät: Aufnahme, Filter, Satz der Zeitungsseite und Erstellen der PNG- und PDF-Dateien.',
           'Fotos werden niemals hochgeladen. Kein Server und kein externer Dienst erhält Bilddaten. Das wurde am Code der Website und an ihren Netzwerkanfragen überprüft.',
         ],
       },
@@ -303,7 +305,7 @@ export const de: Messages = {
       {
         heading: 'Fotos exportieren',
         body: [
-          'Eine PNG-Datei entsteht nur, wenn Sie sie herunterladen. Sie wird auf Ihrem Gerät erzeugt und direkt in Ihre Downloads gespeichert; sie wird nirgendwohin gesendet.',
+          'Eine PNG- oder PDF-Datei entsteht nur, wenn Sie sie herunterladen. Sie wird auf Ihrem Gerät erzeugt und direkt in Ihre Downloads gespeichert; sie wird nirgendwohin gesendet.',
           'Die Dateien enthalten das Bild und keine Kameradaten, keinen Standort und keine sonstigen persönlichen Metadaten.',
           'Nach dem Herunterladen sind Sie dafür verantwortlich, wie Sie die Datei aufbewahren und teilen.',
         ],
@@ -340,7 +342,7 @@ export const de: Messages = {
       {
         heading: 'Was sie kann',
         body: [
-          'Nehmen Sie mit Webcam oder Handykamera drei oder vier Fotos auf. Wählen Sie eines von vier Zeitungslayouts und einen Fotofilter, schreiben Sie Ihre eigene Schlagzeile und Bildunterschriften und laden Sie die fertige Seite als PNG-Bild herunter – oder jedes Foto einzeln.',
+          'Nehmen Sie mit Webcam oder Handykamera drei oder vier Fotos auf. Wählen Sie eines von vier Zeitungslayouts und einen Fotofilter, schreiben Sie Ihre eigene Schlagzeile und Bildunterschriften und laden Sie die fertige Seite als PNG-Bild oder A4-PDF herunter – oder jedes Foto einzeln.',
         ],
       },
       {

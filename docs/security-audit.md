@@ -57,6 +57,7 @@ hardware was not available.
 | Cached photo copies released on New session / Start over | 23 → 0 each time — **pass** |
 | Camera tracks released (leaving booth, camera switch, going home) | 0 live tracks each time — **pass** |
 | Exported PNG metadata | Chunks: IHDR, IDAT, IEND only — **pass** |
+| Exported A4 PDF metadata | Written by `src/lib/pdf.ts` with no Info dictionary or XMP (no author, software or date); valid xref; opens in Chrome's PDF viewer — **pass** |
 | Response headers on `vite preview` | All six present — **pass** |
 | CSP: app works under it (fonts incl. lazy Japanese, weather, camera, export) | 0 violations — **pass** |
 | CSP blocks injected inline script and disallowed `connect-src` | Blocked — **pass** |

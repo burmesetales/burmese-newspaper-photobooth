@@ -2,7 +2,7 @@
 
 A browser photobooth that sets your portraits as a page of a vintage Burmese newspaper.
 Take three or four photos, choose a layout, write your own headline, and download the finished
-front page as a PNG. Everything (camera, capture, image processing, export) runs locally in the
+front page as a PNG or an A4 PDF. Everything (camera, capture, image processing, export) runs locally in the
 browser: your photos never leave your device.
 
 ## Features
@@ -16,7 +16,7 @@ browser: your photos never leave your device.
 - **Print treatments**: photo tone, halftone screen and paper stock, applied with seeded randomness
   so every edition looks like real newsprint.
 - **Live weather box**: current conditions in Yangon from the keyless Open-Meteo API.
-- **Export**: a full-resolution PNG of the page, plus the individual photographs with or without
+- **Export**: a full-resolution PNG of the page, an A4 PDF of the same page, plus the individual photographs with or without
   the print treatment.
 
 ## Tech stack

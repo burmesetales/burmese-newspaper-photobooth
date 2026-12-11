@@ -53,7 +53,7 @@ export const en = {
       { title: 'Allow the camera', body: 'Allow your camera. Nothing is recorded until you press the shutter.' },
       { title: 'Take your photos', body: 'Pose for three or four frames, each after a short countdown.' },
       { title: 'Choose a newspaper layout', body: 'Pick a page layout, write your headline, and choose a filter.' },
-      { title: 'Save as PNG', body: 'Download the finished edition, or each photograph alone.' },
+      { title: 'Save as PNG or PDF', body: 'Download the finished edition as an image or an A4 PDF, or each photograph alone.' },
     ],
     stepN: (n: number) => `Step ${n}`,
     layoutsHeading: 'Newspaper layouts',
@@ -190,6 +190,8 @@ export const en = {
     failed: 'Printing failed. Please try again, or choose a different layout.',
     finalAlt: 'Final newspaper page, exactly as it will be downloaded',
     download: 'Download PNG',
+    downloadPdf: 'Download PDF · A4',
+    pdfBusy: 'Preparing the PDF…',
     size: (w: number, h: number, mb: string) => `${w} × ${h} px · ${mb} MB PNG`,
     individual: 'Individual photographs',
     withFilter: 'With filter',
@@ -275,7 +277,7 @@ export const en = {
       {
         heading: 'Where your photos are processed',
         body: [
-          'Everything happens in your browser, on your device: capturing frames, applying filters, laying out the newspaper page and creating the PNG file.',
+          'Everything happens in your browser, on your device: capturing frames, applying filters, laying out the newspaper page and creating the PNG and PDF files.',
           'Photos are never uploaded. No server, and no outside service, receives any image data. This was checked against the site’s code and its network requests.',
         ],
       },
@@ -305,7 +307,7 @@ export const en = {
       {
         heading: 'Exporting photos',
         body: [
-          'A PNG is created only when you choose to download it. It is generated on your device and saved straight to your downloads; it is not sent anywhere.',
+          'A PNG or PDF is created only when you choose to download it. It is generated on your device and saved straight to your downloads; it is not sent anywhere.',
           'The files contain the picture and no camera details, location or other personal metadata.',
           'Once a file is downloaded, you are responsible for how you store and share it.',
         ],
@@ -342,7 +344,7 @@ export const en = {
       {
         heading: 'What it does',
         body: [
-          'Take three or four photographs with a webcam or phone camera. Choose one of four newspaper layouts and a photo filter, write your own headline and captions, and download the finished page as a PNG image — or each photograph on its own.',
+          'Take three or four photographs with a webcam or phone camera. Choose one of four newspaper layouts and a photo filter, write your own headline and captions, and download the finished page as a PNG image or an A4 PDF — or each photograph on its own.',
         ],
       },
       {
