@@ -48,6 +48,39 @@ const PROBE: Record<Script, string> = {
 const photoCache = registerPhotoCache(new Map<string, HTMLCanvasElement>());
 const PHOTO_CACHE_MAX = 48;
 
+const MYANMAR = /[\u1000-\u109f\uaa60-\uaa7f\ua9e0-\ua9ff]/;
+const MYANMAR_PROBE = 'ပုံရိပ်နေ့စဉ် အထူးသတင်း';
+
+/**
+ * Some Safari installs report Burmese canvas text as far narrower than it
+ * draws, so nothing is fitted and centred lines start at the middle. Each
+ * font is checked once against the page's own text layout; where the canvas
+ * is wrong, Burmese widths are taken from the page layout instead.
+ */
+const canvasMyanmarOk = new Map<string, boolean>();
+let domRuler: HTMLSpanElement | null = null;
+const domWidths = new Map<string, number>();
+
+function domWidth(font: string, text: string) {
+  const key = font + '\u0000' + text;
+  let w = domWidths.get(key);
+  if (w === undefined) {
+    if (!domRuler) {
+      domRuler = document.createElement('span');
+      domRuler.setAttribute('aria-hidden', 'true');
+      domRuler.style.cssText =
+        'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:pre;letter-spacing:0;word-spacing:0;font-kerning:normal;padding:0;border:0;contain:layout style';
+      document.body.appendChild(domRuler);
+    }
+    domRuler.style.font = font;
+    domRuler.textContent = text;
+    w = domRuler.getBoundingClientRect().width;
+    if (domWidths.size > 4000) domWidths.clear();
+    domWidths.set(key, w);
+  }
+  return w;
+}
+
 /** Ink extents per font+script, measured once (as a fraction of size). */
 const metricCache = new Map<string, { ascent: number; descent: number }>();
 
@@ -82,7 +115,23 @@ export class Renderer {
 
   measure(text: string, s: TextStyle) {
     this.ctx.font = this.font(s, text);
-    return this.ctx.measureText(text).width;
+    return this.width(text);
+  }
+
+  /** Advance width of `text` in the context's current font. */
+  private width(text: string) {
+    const ctx = this.ctx;
+    const w = ctx.measureText(text).width;
+    if (!MYANMAR.test(text) || typeof document === 'undefined') return w;
+    const font = ctx.font;
+    let ok = canvasMyanmarOk.get(font);
+    if (ok === undefined) {
+      const dom = domWidth(font, MYANMAR_PROBE);
+      ok = !(dom > 0) || ctx.measureText(MYANMAR_PROBE).width > dom * 0.85;
+      // Decide for good only once the real face is in use; until then a fallback is measured.
+      if (document.fonts?.check(font, MYANMAR_PROBE) !== false) canvasMyanmarOk.set(font, ok);
+    }
+    return ok ? w : Math.max(w, domWidth(font, text));
   }
 
   /** Measured ascent/descent for this style and script, in layout units. */
@@ -116,7 +165,7 @@ export class Renderer {
   /** Wrap text to lines no wider than `maxWidth`, breaking at word boundaries and never inside a syllable. */
   wrap(text: string, maxWidth: number, s: TextStyle): string[] {
     this.ctx.font = this.font(s, text);
-    const m = (t: string) => this.ctx.measureText(t).width;
+    const m = (t: string) => this.width(t);
     const lines: string[] = [];
     for (const para of text.split('\n')) {
       let line = '';
@@ -169,10 +218,12 @@ export class Renderer {
     ctx.font = this.font(s, text);
     ctx.fillStyle = s.color ?? INK;
     const align = s.align ?? 'left';
-    ctx.textAlign = align;
-    const ax = align === 'center' ? x + maxWidth / 2 : align === 'right' ? x + maxWidth : x;
-    lines.forEach((line, i) => ctx.fillText(line, ax, y + baseline + i * lh));
+    // Aligned by our own measure, not the canvas's, so it agrees with the fitting above.
     ctx.textAlign = 'left';
+    lines.forEach((line, i) => {
+      const free = align === 'left' ? 0 : maxWidth - this.width(line);
+      ctx.fillText(line, x + (align === 'center' ? free / 2 : free), y + baseline + i * lh);
+    });
     return lines.length * lh;
   }
 
