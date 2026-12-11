@@ -51,10 +51,10 @@ function cspMeta(): Plugin {
 // `npm run dev:phone` serves over HTTPS (self-signed) and listens on the local
 // network so phones can use the camera; browsers only allow getUserMedia on
 // secure origins. Plain `npm run dev` stays on localhost.
-// Production builds are served from GitHub Pages at /burmese-newspaper-photobooth/.
+// Production builds are served from GitHub Pages at /ponyeikdaily-photobooth/.
 // Set BASE_PATH=/ when building for a custom domain or another host at the root.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-const PAGES_BASE = env.BASE_PATH ?? '/burmese-newspaper-photobooth/';
+const PAGES_BASE = env.BASE_PATH ?? '/ponyeikdaily-photobooth/';
 
 export default defineConfig(({ command, mode, isPreview }) => ({
   // The dev server stays at /; builds and `vite preview` use the Pages sub-folder.

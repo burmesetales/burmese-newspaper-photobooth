@@ -115,5 +115,5 @@ photographers and are not included in this repository. The sketches are not cove
 MIT License.
 
 Thank you to the Unsplash photographers. If you took one of these photographs and would like to
-be credited by name, or would like the sketch removed, please [open an issue](https://github.com/burmesetales/burmese-newspaper-photobooth/issues)
+be credited by name, or would like the sketch removed, please [open an issue](https://github.com/burmesetales/ponyeikdaily-photobooth/issues)
 and it will be done promptly.

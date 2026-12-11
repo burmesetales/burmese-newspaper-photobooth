@@ -11,4 +11,4 @@ export const PUBLICATION = {
 };
 
 /** Where readers can reach the operator (privacy questions, issues). A fixed, trusted URL. */
-export const REPO_URL = 'https://github.com/burmesetales/burmese-newspaper-photobooth';
+export const REPO_URL = 'https://github.com/burmesetales/ponyeikdaily-photobooth';
