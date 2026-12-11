@@ -4,6 +4,15 @@ import { AppHeader } from '../ui/AppHeader';
 import { Ornament } from '../ui/Ornament';
 import { Footer } from './Footer';
 import { LayoutShowcase } from './LayoutShowcase';
+import { LANDMARK_URL, LANG_LANDMARK, type LandmarkId } from '../../render/landmarks';
+
+/** Where each sketch's landmark sits, so the right-half crop keeps it in view. */
+const WATERMARK_FOCUS: Record<LandmarkId, string> = {
+  bigben: '76% 40%',
+  cologne: '50% 30%',
+  shibuya: '48% 55%',
+  shwedagon: '52% 50%',
+};
 import { Masthead } from './Masthead';
 
 /** Slightly roughened ink edges, referenced by `.ink-edge` in CSS. */
@@ -76,7 +85,7 @@ export function Landing({
   layout: TemplateId;
   onLayout: (id: TemplateId) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [line1, line2] = t.landing.headline;
   return (
     <>
@@ -101,7 +110,17 @@ export function Landing({
         <main>
           <div className="grid gap-10 py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-0 xl:grid-cols-[minmax(0,1fr)_23rem]">
             {/* Lead story: runs from the left edge of the grid, full column width. */}
-            <article className="@container min-w-0 lg:pr-10 xl:pr-14">
+            <article className="@container relative isolate min-w-0 lg:pr-10 xl:pr-14">
+              {/* The edition's landmark, printed faintly into the paper behind the lead story. */}
+              <img
+                key={lang}
+                src={LANDMARK_URL[LANG_LANDMARK[lang]]}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="landmark-watermark"
+                style={{ ['--lm-pos' as string]: WATERMARK_FOCUS[LANG_LANDMARK[lang]] }}
+              />
               <p className="paper-in kicker mb-2 text-ink-mute" style={{ ['--d' as string]: '550ms' }}>
                 {t.landing.kicker}
               </p>

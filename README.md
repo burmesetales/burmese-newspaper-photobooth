@@ -15,6 +15,11 @@ browser: your photos never leave your device.
   Myanmar numerals and a Yangon-time dateline.
 - **Print treatments**: photo tone, halftone screen and paper stock, applied with seeded randomness
   so every edition looks like real newsprint.
+- **Landmark backgrounds**: each language edition has a city landmark (Shwedagon Pagoda, Yangon ·
+  Elizabeth Tower, London · Cologne Cathedral · Shibuya Crossing, Tokyo). The front page shows it as
+  a faint pen sketch behind the lead story; in the editor any layout can print a landmark, or the
+  reader's own photo, beneath the page in mono, sepia, halftone or original, with position, zoom,
+  opacity and tone controls kept per layout.
 - **Live weather box**: current conditions in Yangon from the keyless Open-Meteo API.
 - **Export**: a full-resolution PNG of the page, an A4 PDF of the same page, plus the individual photographs with or without
   the print treatment.
@@ -79,6 +84,15 @@ their filtered copies are released when they leave the session. See [SECURITY.md
 | `strip` | ဓာတ်ပုံတန်း · Booth Strip | single column, height grows with count |
 | `broadsheet` | သတင်းစာ ဖြန့်ချပ် · Broadsheet Spread | landscape; story + classified ad + picture grid |
 | `society` | လူမှုရေး စာမျက်နှာ · Society Page | oval cameos; story or pull-quote |
+
+**Landmark artwork.** The four landmark drawings in `src/assets/landmarks/` are pen-and-ink
+sketches traced from photographs by `scripts/landmarks/sketch.mjs`: contour strokes follow the edges,
+hatching builds up with the shadows, and the sky is left as bare paper. To redraw one, put a photo
+at `scripts/landmarks/source/<name>.jpg` (not committed) and run
+`node scripts/landmarks/sketch.mjs <name>` (macOS; photos are decoded with `sips`). Use photos you
+have the right to adapt. `render/landmarks.ts` holds the
+language mapping and the background layer, which `drawComposition()` prints after the paper and
+before the template, so preview, PNG and PDF match.
 
 Add a template by implementing `Template` in `src/render/templates/common.ts` and registering it in
 `templates/index.ts`.

@@ -87,6 +87,8 @@ export default function App() {
         onBackToBooth={() => go('booth')}
         onNewSession={() => {
           session.reset();
+          // A background photo is the reader's own picture: it goes with the session.
+          editionApi.clearUpload();
           go('booth');
         }}
         onPrivacy={openPolicy}

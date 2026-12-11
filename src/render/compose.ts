@@ -1,4 +1,5 @@
 import { ensureFontsLoaded } from '../lib/fonts';
+import { drawBackground, prepareBackground } from './landmarks';
 import { Renderer } from './renderer';
 import { getTemplate } from './templates';
 import { PAGE } from '../i18n/page';
@@ -18,6 +19,12 @@ export function compositionText(c: Composition): string {
 /** Load the faces (and unicode-range subsets) this composition needs. */
 export const prepareFonts = (c: Composition) => ensureFontsLoaded(compositionText(c));
 
+/** Everything that must be ready before a first draw: fonts and the background image. */
+export const prepareComposition = (c: Composition) => Promise.all([prepareFonts(c), prepareBackground(c.background)]);
+
+/** Long edge of the processed background in live previews; exports use full resolution. */
+const PREVIEW_BACKGROUND_PX = 1800;
+
 export function compositionSize(c: Composition) {
   return getTemplate(c.templateId).size(c.photos.length);
 }
@@ -25,9 +32,9 @@ export function compositionSize(c: Composition) {
 /**
  * Draw a composition at `scale` device pixels per layout unit. Preview and
  * export both go through here, so what you see is what you download.
- * Callers must have awaited `prepareFonts(c)` first.
+ * Callers must have awaited `prepareComposition(c)` first.
  */
-export function drawComposition(canvas: HTMLCanvasElement, c: Composition, scale: number) {
+export function drawComposition(canvas: HTMLCanvasElement, c: Composition, scale: number, backgroundPx = PREVIEW_BACKGROUND_PX) {
   const t = getTemplate(c.templateId);
   const { w, h } = t.size(c.photos.length);
   const pw = Math.round(w * scale);
@@ -40,15 +47,18 @@ export function drawComposition(canvas: HTMLCanvasElement, c: Composition, scale
   ctx.clearRect(0, 0, pw, ph);
   const r = new Renderer(ctx, scale, w, h, c.treatment, c.photos);
   r.paper(c.paper);
+  // The background is its own layer: on the paper, beneath every template element.
+  if (c.background) drawBackground(ctx, w, h, scale, c.background, backgroundPx);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   t.draw(r, c);
 }
 
 /** Full-resolution render for download. Long edge ≈ 3200px by default. */
 export async function renderForExport(c: Composition, longEdge = 3200): Promise<HTMLCanvasElement> {
-  await prepareFonts(c);
+  await prepareComposition(c);
   const { w, h } = compositionSize(c);
   const scale = longEdge / Math.max(w, h);
   const canvas = document.createElement('canvas');
-  drawComposition(canvas, c, scale);
+  drawComposition(canvas, c, scale, longEdge);
   return canvas;
 }

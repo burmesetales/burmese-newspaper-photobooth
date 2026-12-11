@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
-import { compositionSize, drawComposition, prepareFonts } from '../../render/compose';
+import { compositionSize, drawComposition, prepareComposition } from '../../render/compose';
 import type { Composition } from '../../render/types';
 
 interface Props {
@@ -44,8 +44,9 @@ export function CompositionCanvas({ composition, label, maxWidth = 1400, classNa
     const id = setTimeout(
       async () => {
         try {
-          // Loads the exact glyphs on this page (Japanese faces come in ~120 subsets).
-          await prepareFonts(composition);
+          // Loads the exact glyphs on this page (Japanese faces come in ~120 subsets)
+          // and the background image, so the first frame is complete.
+          await prepareComposition(composition);
         } catch {
           /* fall through: draw with whatever fonts are available */
         }

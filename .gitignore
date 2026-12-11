@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .env*
 !.env.example
+
+# Landmark source photos (third-party; not redistributed). See scripts/landmarks/sketch.mjs
+scripts/landmarks/source/

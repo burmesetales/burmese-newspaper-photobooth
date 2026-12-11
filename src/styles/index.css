@@ -684,7 +684,7 @@
   .tabs {
     position: sticky;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
     padding: 3px;
     border-radius: 7px;
     background: var(--color-paper-deep);
@@ -694,8 +694,8 @@
     position: absolute;
     top: 3px;
     bottom: 3px;
-    left: calc(3px + var(--i) * (100% - 6px) / 3);
-    width: calc((100% - 6px) / 3);
+    left: calc(3px + var(--i) * (100% - 6px) / var(--n, 3));
+    width: calc((100% - 6px) / var(--n, 3));
     border-radius: 5px;
     background: var(--color-paper-light);
     box-shadow: 0 1px 3px rgb(40 28 10 / 0.22);
@@ -1167,4 +1167,71 @@
   .welcome-shield {
     animation: none;
   }
+}
+
+/* ---- Edition landmark (homepage) -------------------------------------
+   A pen sketch printed faintly into the paper behind the lead story: toned
+   down to sepia mono, multiplied into the paper and faded out towards the
+   text so the headline always reads first. Decorative only. */
+.landmark-watermark {
+  position: absolute;
+  z-index: -1;
+  top: -1.5rem;
+  right: 0;
+  /* Fills the right half of the lead story, top to bottom. */
+  width: 52%;
+  height: calc(100% + 1.5rem);
+  object-fit: cover;
+  /* Each sketch is cropped around its landmark (set inline per edition). */
+  object-position: var(--lm-pos, 50% 45%);
+  opacity: 0.22;
+  filter: grayscale(1) sepia(0.45) contrast(1.15);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  /* Soft left edge where it meets the text; slight fade at the foot. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%), linear-gradient(to bottom, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 22%), linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (max-width: 40rem) {
+  .landmark-watermark {
+    width: 70%;
+    opacity: 0.16;
+  }
+}
+@media (forced-colors: active) {
+  .landmark-watermark {
+    display: none;
+  }
+}
+.publisher-stamp {
+  display: block;
+  height: auto;
+  overflow: visible;
+  /* Pressed by hand: never quite square to the page. */
+  transform: rotate(-6.5deg);
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+@media (forced-colors: active) {
+  .publisher-stamp {
+    forced-color-adjust: none;
+  }
+}
+.edition-label {
+  font-family: var(--font-latin);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+.edition-label:lang(my),
+:lang(my) .edition-label {
+  font-family: inherit;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+:lang(ja) .edition-label {
+  font-variant-caps: normal;
+  letter-spacing: 0.04em;
 }

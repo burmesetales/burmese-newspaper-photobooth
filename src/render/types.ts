@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n';
 import type { FilterId } from '../processing/filters';
+import type { BackgroundLayer } from './landmarks';
 
 export type PaperStock = 'ivory' | 'aged';
 export type TemplateId = 'front-page' | 'strip' | 'broadsheet' | 'society';
@@ -37,6 +38,8 @@ export interface Composition {
   paper: PaperStock;
   /** Language of the printed page furniture (not of the user's own words). */
   lang: Lang;
+  /** Optional landmark or photo printed beneath everything else. */
+  background?: BackgroundLayer | null;
 }
 
 export interface Rect {

@@ -1,12 +1,14 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { LANGS, useI18n } from '../../i18n';
 import { compositionSize } from '../../render/compose';
 import type { Composition, PaperStock } from '../../render/types';
-import type { EditionApi } from '../../session/useEdition';
+import { placement, sourceSize } from '../../render/landmarks';
+import { backgroundLayer, type EditionApi } from '../../session/useEdition';
 import type { Shot } from '../../session/types';
 import { AppHeader } from '../ui/AppHeader';
 import { Segmented } from '../ui/Controls';
 import { CompositionCanvas } from '../ui/CompositionCanvas';
+import { BackgroundPanel } from './BackgroundPanel';
 import { ExportDialog } from './ExportDialog';
 import { FilterPicker } from './FilterPicker';
 import { LayoutPicker } from './LayoutPicker';
@@ -23,8 +25,8 @@ interface Props {
   onTerms: () => void;
 }
 
-type Tab = 'layout' | 'filter' | 'words';
-const TABS: Tab[] = ['layout', 'filter', 'words'];
+type Tab = 'layout' | 'filter' | 'words' | 'background';
+const TABS: Tab[] = ['layout', 'filter', 'background', 'words'];
 const PAPERS: PaperStock[] = ['ivory', 'aged'];
 const PAPER_SWATCH: Record<PaperStock, string> = { ivory: '#f2ead6', aged: '#e3cfa3' };
 
@@ -36,13 +38,59 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
   const tabsId = useId();
 
   const composition = useMemo<Composition>(
-    () => ({ templateId: edition.templateId, text: edition.text, treatment: edition.treatment, paper: edition.paper, lang: edition.lang, photos }),
+    () => ({
+      templateId: edition.templateId,
+      text: edition.text,
+      treatment: edition.treatment,
+      paper: edition.paper,
+      lang: edition.lang,
+      photos,
+      background: backgroundLayer(edition),
+    }),
     [edition, photos],
   );
+  const bg = composition.background;
+
+  // Drag the background on the proof (Landmark tab only): pointer movement in
+  // CSS pixels becomes a change of pan, via the same placement the renderer uses.
+  const drag = useRef<{ px: number; py: number; x: number; y: number; scale: number; spanX: number; spanY: number } | null>(null);
+  const canDrag = tab === 'background' && !!bg;
+  const onPointerDown = (ev: React.PointerEvent<HTMLDivElement>) => {
+    if (!canDrag || !bg) return;
+    const size = sourceSize(bg.sourceId);
+    if (!size) return;
+    const pl = placement(w, h, size.width, size.height, bg.settings);
+    const rect = ev.currentTarget.getBoundingClientRect();
+    drag.current = { px: ev.clientX, py: ev.clientY, x: bg.settings.x, y: bg.settings.y, scale: w / rect.width, spanX: w - pl.w, spanY: h - pl.h };
+    try {
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+    } catch {
+      // The pointer is already gone (e.g. cancelled); dragging still works while it's over the page.
+    }
+  };
+  const onPointerMove = (ev: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = (ev.clientX - d.px) * d.scale;
+    const dy = (ev.clientY - d.py) * d.scale;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    editionApi.setBackground({
+      x: Math.abs(d.spanX) > 1 ? clamp(d.x + dx / d.spanX) : d.x,
+      y: Math.abs(d.spanY) > 1 ? clamp(d.y + dy / d.spanY) : d.y,
+    });
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
   const { w, h } = compositionSize(composition);
   const landscape = w > h;
   const layoutName = t.layouts[edition.templateId].name;
-  const tabLabel: Record<Tab, string> = { layout: t.editor.tabLayout, filter: t.editor.tabFilter, words: t.editor.tabWords };
+  const tabLabel: Record<Tab, string> = {
+    layout: t.editor.tabLayout,
+    filter: t.editor.tabFilter,
+    words: t.editor.tabWords,
+    background: t.editor.tabBackground,
+  };
 
   const onTabKey = (e: React.KeyboardEvent) => {
     const i = TABS.indexOf(tab);
@@ -69,13 +117,18 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
         {/* The page itself is the focus */}
         <section aria-label={t.editor.previewRegion} className="flex flex-col items-center lg:sticky lg:top-24 lg:self-start">
           <div
-            className="sheet-shadow w-full bg-paper-light"
+            className={`sheet-shadow w-full bg-paper-light ${canDrag ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
             style={{ maxWidth: landscape ? '100%' : `min(100%, calc((100dvh - 10rem) * ${w / h}))` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            title={canDrag ? t.editor.bgDragRegion : undefined}
           >
             <CompositionCanvas
               composition={composition}
               maxWidth={1100}
-              transitionKey={`${edition.templateId}|${edition.treatment.filter}|${edition.paper}|${edition.lang}`}
+              transitionKey={`${edition.templateId}|${edition.treatment.filter}|${edition.paper}|${edition.lang}|${bg?.sourceId ?? ''}|${bg?.settings.treatment ?? ''}`}
               label={`${t.editor.previewLabel(layoutName, photos.length)}. ${t.editor.headline}: ${edition.text.headline}. ${t.editor.filterOn(t.filters[edition.treatment.filter])}`}
             />
           </div>
@@ -85,7 +138,13 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
         {/* Inspector */}
         <div className="flex min-w-0 flex-col">
           <h2 className="sr-only">{t.editor.inspector}</h2>
-          <div role="tablist" aria-label={t.editor.inspector} onKeyDown={onTabKey} className="tabs sticky top-14 z-20 sm:top-16" style={{ ['--i' as string]: TABS.indexOf(tab) }}>
+          <div
+            role="tablist"
+            aria-label={t.editor.inspector}
+            onKeyDown={onTabKey}
+            className="tabs sticky top-14 z-20 sm:top-16"
+            style={{ ['--i' as string]: TABS.indexOf(tab), ['--n' as string]: TABS.length }}
+          >
             <span aria-hidden="true" className="tabs-thumb" />
             {TABS.map((k) => (
               <button
@@ -108,7 +167,7 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
             {tab === 'layout' && (
               <>
                 <Section id="sec-layout" title={t.editor.layoutHeading}>
-                  <LayoutPicker composition={composition} onChange={setTemplate} />
+                  <LayoutPicker composition={composition} onChange={setTemplate} backgroundFor={(id) => backgroundLayer(edition, id)} />
                 </Section>
                 <Section id="sec-paper" title={t.editor.paperHeading}>
                   <Segmented<PaperStock>
@@ -141,6 +200,11 @@ export function Editor({ photos, editionApi, onHome, onBackToBooth, onNewSession
             {tab === 'filter' && (
               <Section id="sec-filter" title={t.editor.filterHeading} aside={<span className="text-[0.8rem] text-ink-mute">{t.filters[edition.treatment.filter]}</span>}>
                 <FilterPicker photo={photos[0]} filter={edition.treatment.filter} grain={edition.treatment.grain} onFilter={setFilter} onGrain={setGrain} />
+              </Section>
+            )}
+            {tab === 'background' && (
+              <Section id="sec-background" title={t.editor.bgHeading}>
+                <BackgroundPanel editionApi={editionApi} />
               </Section>
             )}
             {tab === 'words' && (
