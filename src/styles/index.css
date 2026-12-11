@@ -1015,6 +1015,11 @@
 .screen-in {
   animation: screen-in 380ms var(--ease-out-soft) both;
 }
+/* The front page arrives with the screen transition alone: its text is
+   printed in place rather than inked in line by line. */
+.front-page :is(.paper-in, .ink-press, .print-line, .stamp-in, .rule-draw) {
+  animation: none;
+}
 .fade-in {
   animation: fade-in 300ms ease both;
 }
@@ -1203,6 +1208,22 @@ html.page-turning body {
     rgb(60 45 25 / 0.05) 53%,
     transparent 62%
   );
+}
+/* The crease a fold leaves in the paper (drawn by lib/paperCrease.ts). Above
+   the page so the ink crosses it too, but never in the way of a click. */
+.paper-crease {
+  position: absolute;
+  left: 0;
+  z-index: 55;
+  width: 100%;
+  height: 80px;
+  pointer-events: none;
+  overflow: visible;
+}
+@media (forced-colors: active), print {
+  .paper-crease {
+    display: none;
+  }
 }
 .landmark-watermark {
   position: absolute;

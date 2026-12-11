@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { flushSync } from 'react-dom';
 import { loadJapaneseFonts } from '../lib/fonts';
 import { toMyanmarDigits } from '../lib/myanmar';
+import { leaveCrease } from '../lib/paperCrease';
 import { LANG_LANDMARK, preloadLandmark } from '../render/landmarks';
 import { de } from './messages/de';
 import { en, type Messages } from './messages/en';
@@ -103,6 +104,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       .then(() => {
         flushSync(() => setLangState(l));
         fold.cancel();
+        // The fold leaves its crease in the paper for the rest of the visit.
+        leaveCrease();
         crease.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: soft, fill: 'forwards' });
         return root.animate([sheet(-8, 0.97, 0.45, 0.95), sheet(0, 1, 1, 1)], { duration: 420, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' })
           .finished;

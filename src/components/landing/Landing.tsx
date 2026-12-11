@@ -120,7 +120,7 @@ export function Landing({
         </button>
       </AppHeader>
 
-      <div className="mx-auto max-w-7xl overflow-x-clip px-4 sm:px-8">
+      <div className="front-page mx-auto max-w-7xl overflow-x-clip px-4 sm:px-8">
         <InkFilters />
         <Masthead />
 
