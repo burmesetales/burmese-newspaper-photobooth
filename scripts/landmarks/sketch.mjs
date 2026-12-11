@@ -32,13 +32,16 @@ const SHEET = 1400; // long edge of the output drawing
  * Per-photo tuning. `lift` leaves light tones as bare paper, `edge` sets how
  * much detail becomes contour lines, and `focus` (fractions of the frame) is
  * where the sketch is worked up; away from it the drawing gets looser and
- * lighter, as a sketcher concentrates on the subject.
+ * lighter, as a sketcher concentrates on the subject. `invert` swaps light and
+ * dark, for night photographs where the subject is the bright part; `crop`
+ * (fractions of the frame) trims empty sky before drawing.
  */
 const PHOTOS = {
-  bigben: { seed: 23, gamma: 1.25, lift: 0.24, edge: 0.3, focus: { x: 0.74, y: 0.5, rx: 0.36, ry: 0.5 } },
-  cologne: { seed: 37, gamma: 1.1, lift: 0.1, edge: 0.26, focus: { x: 0.5, y: 0.5, rx: 0.55, ry: 0.75 } },
-  shibuya: { seed: 51, gamma: 1.2, lift: 0.18, edge: 0.3, focus: { x: 0.45, y: 0.6, rx: 0.6, ry: 0.55 } },
-  shwedagon: { seed: 11, gamma: 1.15, lift: 0.14, edge: 0.24, focus: { x: 0.5, y: 0.55, rx: 0.55, ry: 0.6 } },
+  bigben: { seed: 23, gamma: 1.2, lift: 0.3, edge: 0.3, focus: { x: 0.66, y: 0.6, rx: 0.5, ry: 0.55 } },
+  cologne: { seed: 37, gamma: 1.7, lift: 0.32, edge: 0.3, focus: { x: 0.35, y: 0.42, rx: 0.5, ry: 0.45 } },
+  shibuya: { seed: 51, gamma: 1.5, lift: 0.34, edge: 0.42, focus: { x: 0.5, y: 0.32, rx: 0.55, ry: 0.4 } },
+  // A night shot: light and dark are swapped, so the lit pagoda is drawn and the dark sky stays bare.
+  shwedagon: { seed: 11, gamma: 2.2, lift: 0.3, edge: 0.16, invert: true, crop: { x: 0.1, y: 0.3, w: 0.8, h: 0.42 }, focus: { x: 0.5, y: 0.55, rx: 0.4, ry: 0.6 } },
 };
 
 function mulberry32(seed) {
@@ -81,6 +84,17 @@ function readPhoto(path) {
     }
   }
   return { w, h, rgb };
+}
+
+/** Crop to a window given in fractions of the frame: { x, y, w, h }. */
+function crop({ w, h, rgb }, c) {
+  const x0 = Math.round(c.x * w);
+  const y0 = Math.round(c.y * h);
+  const W = Math.round(c.w * w);
+  const H = Math.round(c.h * h);
+  const out = new Float32Array(W * H * 3);
+  for (let y = 0; y < H; y++) out.set(rgb.subarray(((y0 + y) * w + x0) * 3, ((y0 + y) * w + x0 + W) * 3), y * W * 3);
+  return { w: W, h: H, rgb: out };
 }
 
 /** Bilinear resample of a 3-channel image. */
@@ -212,7 +226,8 @@ function sketch(name) {
   const cfg = PHOTOS[name];
   R = mulberry32(cfg.seed);
   paths.length = 0;
-  const photo = readPhoto(join(SRC, `${name}.jpg`));
+  const raw = readPhoto(join(SRC, `${name}.jpg`));
+  const photo = cfg.crop ? crop(raw, cfg.crop) : raw;
   const s = WORK / Math.max(photo.w, photo.h);
   const W = Math.round(photo.w * s);
   const H = Math.round(photo.h * s);
@@ -226,6 +241,7 @@ function sketch(name) {
   const lo = percentile(lum, 0.02);
   const hi = percentile(lum, 0.98);
   for (let i = 0; i < lum.length; i++) lum[i] = clamp((lum[i] - lo) / (hi - lo || 1));
+  if (cfg.invert) for (let i = 0; i < lum.length; i++) lum[i] = 1 - lum[i];
 
   // Gradients for contours (on a softer copy, so photo noise doesn't scribble).
   const soft = blur(lum, W, H, 1, 3);

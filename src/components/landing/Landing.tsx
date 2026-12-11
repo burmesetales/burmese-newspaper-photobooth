@@ -8,10 +8,10 @@ import { LANDMARK_URL, LANG_LANDMARK, type LandmarkId } from '../../render/landm
 
 /** Where each sketch's landmark sits, so the right-half crop keeps it in view. */
 const WATERMARK_FOCUS: Record<LandmarkId, string> = {
-  bigben: '76% 40%',
-  cologne: '50% 30%',
-  shibuya: '48% 55%',
-  shwedagon: '52% 50%',
+  bigben: '72% 50%',
+  cologne: '14% 50%',
+  shibuya: '50% 45%',
+  shwedagon: '50% 50%',
 };
 import { Masthead } from './Masthead';
 
