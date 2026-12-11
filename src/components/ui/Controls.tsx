@@ -71,8 +71,8 @@ export function Segmented<T extends string | number>({
   );
 }
 
-/** On/off switch with a visible label. */
-export function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+/** On/off tick box with a visible label. */
+export function Checkbox({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   const id = useId();
   return (
     <div className="flex items-start justify-between gap-3">
@@ -85,12 +85,14 @@ export function Switch({ checked, onChange, label, hint }: { checked: boolean; o
       <button
         id={id}
         type="button"
-        role="switch"
+        role="checkbox"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className="switch shrink-0"
+        className="tickbox shrink-0"
       >
-        <span className="switch-knob" />
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M4.5 10.5 8.5 14.5 15.5 5.5" pathLength={1} />
+        </svg>
       </button>
     </div>
   );

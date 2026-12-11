@@ -713,30 +713,38 @@
     font-weight: 600;
   }
 
-  .switch {
-    position: relative;
-    width: 2.6rem;
+  /* Tick box: a square inked box; the tick is drawn in when checked. */
+  .tickbox {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
     height: 1.5rem;
-    border-radius: 999px;
-    background: rgb(27 24 19 / 0.22);
-    transition: background-color 200ms ease;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-paper-light);
+    color: var(--color-paper-light);
+    transition: background-color 180ms ease;
   }
-  .switch[aria-checked='true'] {
+  .tickbox:hover {
+    background: rgb(27 24 19 / 0.06);
+  }
+  .tickbox[aria-checked='true'] {
     background: var(--color-ink);
   }
-  .switch-knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: calc(1.5rem - 4px);
-    height: calc(1.5rem - 4px);
-    border-radius: 999px;
-    background: var(--color-paper-light);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-    transition: transform 240ms var(--ease-out-soft);
+  .tickbox svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 220ms var(--ease-out-soft);
   }
-  .switch[aria-checked='true'] .switch-knob {
-    transform: translateX(1.1rem);
+  .tickbox[aria-checked='true'] svg {
+    stroke-dashoffset: 0;
   }
 
   /* ---- Booth ----------------------------------------------------- */
@@ -1076,7 +1084,7 @@
   }
   .seg-thumb,
   .tabs-thumb,
-  .switch-knob,
+  .tickbox svg,
   .popover {
     transition: none !important;
   }

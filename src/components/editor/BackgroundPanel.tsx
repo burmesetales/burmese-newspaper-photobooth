@@ -13,7 +13,7 @@ import {
   type UploadError,
 } from '../../render/landmarks';
 import type { EditionApi } from '../../session/useEdition';
-import { GroupLabel, Segmented, Switch } from '../ui/Controls';
+import { Checkbox, GroupLabel, Segmented } from '../ui/Controls';
 
 /** A labelled range input with its value shown, matching the grain slider. */
 function Slider({
@@ -86,7 +86,7 @@ export function BackgroundPanel({ editionApi }: { editionApi: EditionApi }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Switch checked={s.enabled} onChange={(enabled) => set({ enabled })} label={e.bgToggle} hint={e.bgToggleHint} />
+      <Checkbox checked={s.enabled} onChange={(enabled) => set({ enabled })} label={e.bgToggle} hint={e.bgToggleHint} />
       <p className="ui-hint -mt-2">{e.bgLayoutNote(t.layouts[edition.templateId].name)}</p>
 
       {s.enabled && (

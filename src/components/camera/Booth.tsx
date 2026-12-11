@@ -5,7 +5,7 @@ import { useI18n } from "../../i18n";
 import type { PhotoSession } from "../../session/usePhotoSession";
 import type { ShotCount } from "../../session/types";
 import { AppHeader } from "../ui/AppHeader";
-import { GroupLabel, Segmented, Switch } from "../ui/Controls";
+import { Checkbox, GroupLabel, Segmented } from "../ui/Controls";
 import { CameraErrorPanel } from "./CameraErrorPanel";
 import { ContactStrip } from "./ContactStrip";
 import { Viewfinder } from "./Viewfinder";
@@ -335,7 +335,7 @@ export function Booth({ session, onDone, onHome, onPrivacy }: Props) {
               />
             </div>
             <div className="col-span-2 landscape:col-span-1">
-              <Switch
+              <Checkbox
                 checked={auto}
                 onChange={setAuto}
                 label={t.booth.auto}
