@@ -1,6 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { loadJapaneseFonts } from '../lib/fonts';
 import { toMyanmarDigits } from '../lib/myanmar';
+import { LANG_LANDMARK, preloadLandmark } from '../render/landmarks';
 import { de } from './messages/de';
 import { en, type Messages } from './messages/en';
 import { ja } from './messages/ja';
@@ -64,17 +66,39 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
+  const current = useRef(lang);
+  current.current = lang;
+  const turning = useRef(false);
+
   const setLang = useCallback((l: Lang) => {
-    setLangState((prev) => {
-      if (prev !== l && !reducedMotion()) {
-        // A soft re-ink of the page. Nothing is remounted, so camera and edits are untouched.
-        document.getElementById('root')?.animate([{ opacity: 0.35 }, { opacity: 1 }], {
-          duration: 320,
-          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-        });
-      }
-      return l;
-    });
+    const root = document.getElementById('root');
+    if (l === current.current) return;
+    // Mid-turn, or no motion wanted: switch straight away. Nothing is remounted
+    // either way, so the camera and the reader's edits are untouched.
+    if (turning.current || reducedMotion() || !root?.animate) return setLangState(l);
+    turning.current = true;
+    // The next edition's sketch starts loading while the page turns.
+    const sketch = preloadLandmark(LANG_LANDMARK[l]);
+    const html = document.documentElement;
+    html.classList.add('page-turning');
+    // Turn about the left edge of the page, level with the middle of the screen.
+    root.style.transformOrigin = `0 ${Math.round(window.scrollY + window.innerHeight / 2)}px`;
+    const shade = (deg: number, b: number) => ({ transform: `perspective(2400px) rotateY(${deg}deg)`, filter: `brightness(${b})` });
+    const away = root.animate([shade(0, 1), shade(-88, 0.82)], { duration: 260, easing: 'cubic-bezier(0.55, 0, 0.8, 0.4)', fill: 'forwards' });
+    away.finished
+      .then(() => Promise.race([sketch, new Promise((r) => setTimeout(r, 350))]))
+      .then(() => {
+        // The new edition is printed on the far side of the sheet.
+        flushSync(() => setLangState(l));
+        away.cancel();
+        return root.animate([shade(88, 0.82), shade(0, 1)], { duration: 340, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' }).finished;
+      })
+      .catch(() => setLangState(l))
+      .finally(() => {
+        root.style.transformOrigin = '';
+        html.classList.remove('page-turning');
+        turning.current = false;
+      });
   }, []);
 
   const value = useMemo<I18n>(

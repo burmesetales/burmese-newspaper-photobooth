@@ -27,6 +27,21 @@ export const LANDMARK_URL: Record<LandmarkId, string> = {
 /** Each language edition's city and landmark. */
 export const LANG_LANDMARK: Record<Lang, LandmarkId> = { my: 'shwedagon', en: 'bigben', de: 'cologne', ja: 'shibuya' };
 
+// Images are kept referenced so the browser keeps them decoded and ready.
+const preloaded = new Map<LandmarkId, { img: HTMLImageElement; ready: Promise<void> }>();
+/** Downloads and decodes a sketch ahead of time, so it appears at once when shown. */
+export function preloadLandmark(id: LandmarkId): Promise<void> {
+  let entry = preloaded.get(id);
+  if (!entry) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = LANDMARK_URL[id];
+    entry = { img, ready: img.decode().catch(() => {}) };
+    preloaded.set(id, entry);
+  }
+  return entry.ready;
+}
+
 export type BgTreatment = 'mono' | 'sepia' | 'halftone' | 'original';
 export const BG_TREATMENTS: BgTreatment[] = ['mono', 'sepia', 'halftone', 'original'];
 /** Print treatments reuse the photo filters, so backgrounds print like the portraits. */

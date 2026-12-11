@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../i18n';
+import { LANG_LANDMARK, preloadLandmark } from '../../render/landmarks';
 import { AppHeader } from '../ui/AppHeader';
 import { ShieldIcon } from './ShieldIcon';
 
@@ -14,7 +15,7 @@ interface Props {
  * It never touches the camera; the booth asks for that only when opened.
  */
 export function Welcome({ onContinue, onPolicy, onTerms }: Props) {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
   const w = t.welcome;
   const cta = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -22,6 +23,11 @@ export function Welcome({ onContinue, onPolicy, onTerms }: Props) {
     window.scrollTo({ top: 0 });
     cta.current?.focus({ preventScroll: true });
   }, []);
+
+  // Fetch the front page's sketch while the notice is read, so it's there on Continue.
+  useEffect(() => {
+    preloadLandmark(LANG_LANDMARK[lang]);
+  }, [lang]);
 
   return (
     <div className="flex min-h-dvh flex-col">

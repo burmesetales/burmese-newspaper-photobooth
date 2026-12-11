@@ -89,7 +89,7 @@ export function LayoutShowcase({ selected, onSelect, onStart }: Props) {
                     className="specimen-sheet sheet-shadow sheet-lift block bg-paper-light"
                     style={{ width: `min(100%, calc(var(--frame-h) * ${ratio(comps[i]).toFixed(4)}))` }}
                   >
-                    <CompositionCanvas composition={comps[i]} maxWidth={520} label={t.landing.specimenAlt(name)} />
+                    <CompositionCanvas composition={comps[i]} maxWidth={520} label={t.landing.specimenAlt(name)} deferFirstDraw />
                   </span>
                 </span>
                 <span className="specimen-caption mt-3 block w-full border-t border-ink pt-2">

@@ -1,10 +1,11 @@
+import { useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import type { TemplateId } from '../../render/types';
 import { AppHeader } from '../ui/AppHeader';
 import { Ornament } from '../ui/Ornament';
 import { Footer } from './Footer';
 import { LayoutShowcase } from './LayoutShowcase';
-import { LANDMARK_URL, LANG_LANDMARK, type LandmarkId } from '../../render/landmarks';
+import { LANDMARK_IDS, LANDMARK_URL, LANG_LANDMARK, preloadLandmark, type LandmarkId } from '../../render/landmarks';
 
 /** Where each sketch's landmark sits, so the right-half crop keeps it in view. */
 const WATERMARK_FOCUS: Record<LandmarkId, string> = {
@@ -86,6 +87,22 @@ export function Landing({
   onLayout: (id: TemplateId) => void;
 }) {
   const { t, lang } = useI18n();
+  // Once the page has settled, fetch the other editions' sketches one by one,
+  // so switching language shows its landmark straight away.
+  useEffect(() => {
+    type IdleWindow = { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const idle = (window as IdleWindow).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    let stopped = false;
+    const next = (ids: LandmarkId[]) => {
+      if (stopped || !ids.length) return;
+      idle(() => !stopped && preloadLandmark(ids[0]).then(() => next(ids.slice(1))), { timeout: 4000 });
+    };
+    const timer = window.setTimeout(() => next(LANDMARK_IDS), 2500);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
   const [line1, line2] = t.landing.headline;
   return (
     <>

@@ -13,22 +13,69 @@ interface Props {
   debounceMs?: number;
   /** When this changes (layout, filter, paper), the redraw "develops" in rather than snapping. */
   transitionKey?: string;
+  /**
+   * Hold the first drawing until the canvas is near the screen and the browser
+   * is idle, one deferred canvas at a time. For pages that aren't the main
+   * thing on screen, so their drawing never stalls the opening animations.
+   */
+  deferFirstDraw?: boolean;
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+type IdleWindow = { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+// Deferred first drawings run one after another, each in its own idle period.
+let idleQueue: Promise<void> = Promise.resolve();
+function whenIdle<T>(job: () => Promise<T> | T): Promise<T> {
+  const run = idleQueue.then(
+    () =>
+      new Promise<T>((resolve, reject) => {
+        const go = () => Promise.resolve().then(job).then(resolve, reject);
+        const idle = (window as IdleWindow).requestIdleCallback;
+        if (idle) idle(go, { timeout: 1500 });
+        else setTimeout(go, 60);
+      }),
+  );
+  idleQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
 
 /**
  * Renders a composition with the exact same code path as the PNG export,
  * sized to its container. Rendering is debounced so typing stays smooth.
  */
-export function CompositionCanvas({ composition, label, maxWidth = 1400, className = '', debounceMs = 90, transitionKey }: Props) {
+export function CompositionCanvas({
+  composition,
+  label,
+  maxWidth = 1400,
+  className = '',
+  debounceMs = 90,
+  transitionKey,
+  deferFirstDraw = false,
+}: Props) {
   const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const lastKey = useRef(transitionKey);
   const [cssWidth, setCssWidth] = useState(0);
   const [ready, setReady] = useState(false);
+  const [near, setNear] = useState(!deferFirstDraw);
   const { w, h } = compositionSize(composition);
+
+  // Deferred canvases wait until they're within a screen or so of view.
+  useEffect(() => {
+    if (near) return;
+    const el = wrapRef.current;
+    if (!el || !('IntersectionObserver' in window)) return setNear(true);
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), {
+      rootMargin: '600px 0px',
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -39,7 +86,7 @@ export function CompositionCanvas({ composition, label, maxWidth = 1400, classNa
   }, []);
 
   useEffect(() => {
-    if (!cssWidth) return;
+    if (!cssWidth || !near) return;
     let cancelled = false;
     const id = setTimeout(
       async () => {
@@ -54,7 +101,12 @@ export function CompositionCanvas({ composition, label, maxWidth = 1400, classNa
         if (cancelled || !canvas) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const px = Math.min(cssWidth, maxWidth) * dpr;
-        drawComposition(canvas, composition, px / w);
+        const draw = () => {
+          if (!cancelled) drawComposition(canvas, composition, px / w);
+        };
+        if (deferFirstDraw && !ready) await whenIdle(draw);
+        else draw();
+        if (cancelled) return;
         if (ready && transitionKey !== lastKey.current && !reducedMotion()) {
           canvas.animate([{ opacity: 0.25, filter: 'blur(1.5px)' }, { opacity: 1, filter: 'blur(0)' }], {
             duration: 320,
@@ -71,7 +123,7 @@ export function CompositionCanvas({ composition, label, maxWidth = 1400, classNa
       clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [composition, cssWidth, maxWidth, w, debounceMs]);
+  }, [composition, cssWidth, maxWidth, w, debounceMs, near]);
 
   return (
     <div ref={wrapRef} className={`relative w-full ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
