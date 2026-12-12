@@ -8,13 +8,17 @@ rather than in a public issue. Do not include anyone's photographs in a report.
 
 ## Security model
 
-- Static single-page app. No backend, accounts, database, cookies or analytics.
+- Static single-page app. No backend, accounts or database.
+- Anonymous visitor counting with Google Analytics 4 (`public/analytics.js`,
+  loaded from www.googletagmanager.com, allowed in the CSP). Advertising, ad
+  personalisation and Google signals are off. It sets the first-party `_ga`
+  cookies and nothing else; it never sees photos or typed text.
 - Photos are captured, filtered, laid out and exported **in the browser**. No image
   data is ever sent over the network. Photos live only in memory and are released
   when they leave the session (retake, start over, new session, reload, close).
-- The only third-party request is Open-Meteo (keyless) for Yangon's fixed
+- Besides Google Analytics, the only third-party request is Open-Meteo (keyless) for Yangon's fixed
   coordinates, sent without credentials or referrer.
-- Only `localStorage["ponyeik.lang"]` is stored.
+- The app itself stores only `localStorage["ponyeik.lang"]`.
 - No secrets exist. The app uses no environment variables. Anything prefixed
   `VITE_` would be public; never add a private credential to the frontend.
 

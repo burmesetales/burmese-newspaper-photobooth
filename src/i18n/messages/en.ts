@@ -298,8 +298,8 @@ export const en = {
         body: 'The camera stays off until you open the booth, and your browser asks for your permission first. It switches off when you leave the booth.',
       },
       {
-        title: 'No tracking',
-        body: 'No accounts, cookies, analytics or adverts. The only thing remembered is your language choice, on this device.',
+        title: 'Only an anonymous visit count',
+        body: 'No accounts or adverts. Google Analytics counts visits anonymously with one cookie holding a random ID, and never receives your photos or anything you type. Your language choice is also remembered on this device.',
       },
     ],
     continue: 'Continue',
@@ -310,15 +310,17 @@ export const en = {
   privacy: {
     kicker: 'Privacy & Safety',
     title: 'How your photos and data are handled',
-    updated: 'Last updated: 11 December 2026',
+    updated: 'Last updated: 12 December 2026',
     intro: 'ပုံရိပ် daily is a photobooth that runs in your web browser. This page explains what the site collects, where your photos go, and the limits of what it can promise.',
     back: 'Back',
     sections: [
       {
         heading: 'What the site collects',
         body: [
-          'Nothing about you. There are no accounts, sign-ups, names, email addresses, cookies, analytics or advertising.',
-          'The only thing saved on your device is your language choice, kept in your browser’s local storage so the site opens in that language next time.',
+          'Nothing that identifies you. There are no accounts, sign-ups, names, email addresses or advertising.',
+          'To count how many people visit each day, the site uses Google Analytics. It records each visit anonymously: the page opened, the browser and type of device, the website you came from, and an approximate region (country or city) that Google works out from your IP address. Your IP address is not stored, and Google never receives your photos, your name or anything you type. Advertising features, ad personalisation and Google signals (tracking across websites and devices) are switched off.',
+          'To tell one visitor from another, Google Analytics keeps a cookie with a random ID (_ga) and a session cookie that lasts one day on your device. You can block or delete them in your browser settings; the photobooth works the same without them.',
+          'Apart from those cookies, the only thing saved on your device is your language choice, kept in your browser’s local storage so the site opens in that language next time.',
         ],
       },
       {
@@ -349,7 +351,7 @@ export const en = {
         body: [
           'The site never asks for your location.',
           'To show the weather in Yangon, the page asks Open-Meteo (api.open-meteo.com) for current conditions. The request contains only the fixed coordinates of Yangon — no photos and nothing about you — and is sent without cookies or a referrer. Like any web request, it reveals your IP address to that service.',
-          'Opening the site loads its pages and fonts from the server that hosts it. That server sees ordinary requests, including your IP address. No other service is contacted.',
+          'Opening the site loads its pages and fonts from the server that hosts it, and the Google Analytics script from Google (www.googletagmanager.com). These see ordinary requests, including your IP address. No other service is contacted.',
         ],
       },
       {
@@ -364,7 +366,7 @@ export const en = {
         heading: 'Clearing your session',
         body: [
           'Choose Start over in the booth or New session in the editor to discard all photos. Closing or reloading the tab discards everything as well.',
-          'To forget your language choice, clear this site’s data in your browser settings.',
+          'To forget your language choice and remove the visit-count cookies, clear this site’s data in your browser settings.',
         ],
       },
       {

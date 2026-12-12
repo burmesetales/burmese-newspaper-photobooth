@@ -27,7 +27,8 @@ browser: your photos never leave your device.
 ## Tech stack
 
 React 18 · TypeScript · Vite 6 · Tailwind CSS 4 · HTML Canvas 2D · Fontsource (Noto Serif / Sans
-Myanmar, Old Standard TT). No backend, no tracking, no analytics.
+Myanmar, Old Standard TT). No backend and no advertising. Anonymous daily visitor counts come from
+Google Analytics 4 (`public/analytics.js`); photos and anything typed are never sent.
 
 ## Run
 
@@ -69,9 +70,10 @@ Fontsource and explicitly loaded with `document.fonts.load()` — including the 
 subset — before any canvas text is drawn. Line wrapping uses `Intl.Segmenter` (ICU's Burmese word
 dictionary) and never splits a grapheme cluster. Myanmar text is never letter-spaced.
 
-**Privacy.** No photo data is sent anywhere and nothing but the language choice is stored. The
-only network request is the weather lookup, which carries Yangon's fixed coordinates and nothing
-about the user (no cookies, no referrer). Camera tracks are stopped when leaving the booth, with the
+**Privacy.** No photo data is sent anywhere. The weather lookup carries Yangon's fixed coordinates
+and nothing about the user (no cookies, no referrer). Visits are counted anonymously with Google
+Analytics 4 (`public/analytics.js`): advertising, ad personalisation and Google signals are off, and
+its only storage is the `_ga` cookies; it does not run on a local dev server. Camera tracks are stopped when leaving the booth, with the
 booth's camera switch, when the tab is hidden (restarted on return), and on page hide. Photos and
 their filtered copies are released when they leave the session. See [SECURITY.md](SECURITY.md) and
 [docs/security-audit.md](docs/security-audit.md).

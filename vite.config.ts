@@ -4,17 +4,18 @@ import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 
 /**
- * Content Security Policy. Everything is same-origin except the one weather
- * request. 'unsafe-inline' for styles is needed for React `style={{…}}`
- * attributes (layout variables); scripts stay strictly 'self'.
+ * Content Security Policy. Everything is same-origin except the weather
+ * request and Google Analytics (cookieless visitor counting, public/analytics.js). 'unsafe-inline' for styles is needed for React `style={{…}}`
+ * attributes (layout variables); scripts are never inline: only this site's
+ * files and Google's tag script.
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.open-meteo.com",
+  "connect-src 'self' https://api.open-meteo.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",

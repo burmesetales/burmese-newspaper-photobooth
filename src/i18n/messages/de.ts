@@ -296,8 +296,8 @@ export const de: Messages = {
         body: 'Die Kamera bleibt aus, bis Sie die Kabine öffnen, und Ihr Browser fragt zuerst um Erlaubnis. Beim Verlassen der Kabine schaltet sie sich ab.',
       },
       {
-        title: 'Kein Tracking',
-        body: 'Keine Konten, Cookies, Analysen oder Werbung. Gespeichert wird nur Ihre Sprachwahl – auf diesem Gerät.',
+        title: 'Nur anonyme Besuchszählung',
+        body: 'Keine Konten und keine Werbung. Google Analytics zählt Besuche anonym mit einem Cookie, das eine Zufalls-ID enthält, und erhält nie Ihre Fotos oder Ihre Eingaben. Außerdem wird Ihre Sprachwahl auf diesem Gerät gespeichert.',
       },
     ],
     continue: 'Weiter',
@@ -308,15 +308,17 @@ export const de: Messages = {
   privacy: {
     kicker: 'Datenschutz & Sicherheit',
     title: 'Wie mit Ihren Fotos und Daten umgegangen wird',
-    updated: 'Stand: 11. Dezember 2026',
+    updated: 'Stand: 12. Dezember 2026',
     intro: 'ပုံရိပ် daily ist eine Fotokabine, die in Ihrem Webbrowser läuft. Diese Seite erklärt, was die Website erhebt, wohin Ihre Fotos gehen und wo die Grenzen ihrer Zusagen liegen.',
     back: 'Zurück',
     sections: [
       {
         heading: 'Was die Website erhebt',
         body: [
-          'Nichts über Sie. Es gibt keine Konten, Registrierung, Namen, E-Mail-Adressen, Cookies, Analysen oder Werbung.',
-          'Auf Ihrem Gerät gespeichert wird nur Ihre Sprachwahl – im lokalen Speicher Ihres Browsers, damit die Website beim nächsten Mal in dieser Sprache öffnet.',
+          'Nichts, was Sie identifiziert. Es gibt keine Konten, Registrierung, Namen, E-Mail-Adressen oder Werbung.',
+          'Um zu zählen, wie viele Menschen die Website täglich besuchen, nutzt sie Google Analytics. Jeder Besuch wird anonym erfasst: die geöffnete Seite, Browser und Gerätetyp, die Website, von der Sie kamen, und eine ungefähre Region (Land oder Stadt), die Google aus Ihrer IP-Adresse ableitet. Ihre IP-Adresse wird nicht gespeichert, und Google erhält nie Ihre Fotos, Ihren Namen oder Ihre Eingaben. Werbefunktionen, personalisierte Werbung und Google Signals (Tracking über Websites und Geräte hinweg) sind abgeschaltet.',
+          'Um Besucher zu unterscheiden, legt Google Analytics auf Ihrem Gerät ein Cookie mit einer Zufalls-ID (_ga) und ein Sitzungs-Cookie ab, das einen Tag gilt. Sie können beide in Ihren Browsereinstellungen blockieren oder löschen; die Fotokabine funktioniert ohne sie genauso.',
+          'Abgesehen von diesen Cookies wird auf Ihrem Gerät nur Ihre Sprachwahl gespeichert – im lokalen Speicher Ihres Browsers, damit die Website beim nächsten Mal in dieser Sprache öffnet.',
         ],
       },
       {
@@ -347,7 +349,7 @@ export const de: Messages = {
         body: [
           'Die Website fragt nie nach Ihrem Standort.',
           'Für das Wetter in Rangun fragt die Seite bei Open-Meteo (api.open-meteo.com) die aktuellen Bedingungen ab. Die Anfrage enthält nur die festen Koordinaten von Rangun – keine Fotos und nichts über Sie – und wird ohne Cookies und ohne Referrer gesendet. Wie jede Webanfrage übermittelt sie Ihre IP-Adresse an diesen Dienst.',
-          'Beim Öffnen werden Seiten und Schriften vom Server geladen, der die Website bereitstellt. Dieser Server sieht gewöhnliche Anfragen, einschließlich Ihrer IP-Adresse. Kein anderer Dienst wird kontaktiert.',
+          'Beim Öffnen werden Seiten und Schriften vom Server geladen, der die Website bereitstellt, und das Google-Analytics-Skript von Google (www.googletagmanager.com). Diese sehen gewöhnliche Anfragen, einschließlich Ihrer IP-Adresse. Kein anderer Dienst wird kontaktiert.',
         ],
       },
       {
@@ -362,7 +364,7 @@ export const de: Messages = {
         heading: 'Sitzung löschen',
         body: [
           'Wählen Sie „Neu beginnen“ in der Kabine oder „Neue Sitzung“ in der Setzerei, um alle Fotos zu verwerfen. Auch Schließen oder Neuladen des Tabs verwirft alles.',
-          'Um Ihre Sprachwahl zu entfernen, löschen Sie die Daten dieser Website in Ihren Browsereinstellungen.',
+          'Um Ihre Sprachwahl und die Cookies der Besuchszählung zu entfernen, löschen Sie die Daten dieser Website in Ihren Browsereinstellungen.',
         ],
       },
       {
