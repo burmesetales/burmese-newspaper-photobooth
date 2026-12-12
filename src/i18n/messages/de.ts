@@ -14,8 +14,8 @@ export const de: Messages = {
     home: 'ပုံရိပ် daily — zurück zur Titelseite',
   },
   rotate: {
-    title: 'Bitte drehen Sie Ihr Handy quer',
-    body: 'Die Zeitung ist für eine breite Seite gesetzt. Drehen Sie Ihr Handy ins Querformat, um weiterzumachen.',
+    title: 'Drehen Sie Ihr Handy quer',
+    body: 'Die Kabine fotografiert im Querformat. Drehen Sie Ihr Handy, dann ist die Kamera bereit.',
   },
   lang: {
     label: 'Sprache',

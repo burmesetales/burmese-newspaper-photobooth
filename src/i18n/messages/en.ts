@@ -16,8 +16,8 @@ export const en = {
     home: 'ပုံရိပ် daily — back to the front page',
   },
   rotate: {
-    title: 'Please turn your phone sideways',
-    body: 'The newspaper is laid out for a wide page. Turn your phone to landscape to carry on.',
+    title: 'Turn your phone sideways',
+    body: 'The booth takes its pictures in landscape. Turn your phone and the camera is ready.',
   },
   lang: {
     label: 'Language',

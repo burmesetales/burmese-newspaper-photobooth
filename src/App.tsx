@@ -115,7 +115,8 @@ export default function App() {
       <div key={key} className="screen-in">
         {screen}
       </div>
-      <RotatePrompt />
+      {/* Only the camera booth needs landscape. */}
+      {key === 'booth' && <RotatePrompt />}
     </>
   );
 }

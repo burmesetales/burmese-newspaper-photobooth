@@ -15,9 +15,10 @@ const phrases = (text: string) =>
   );
 
 /**
- * Covers the site on phones held upright and asks for landscape. Shown and
- * hidden purely by CSS (see .rotate-prompt), so it appears and goes the moment
- * the phone turns; tablets and computers never see it.
+ * In the camera booth on a phone held upright: frosted glass over the live
+ * preview asking for landscape. Shown and hidden purely by CSS (see
+ * .rotate-prompt), so it lifts the moment the phone turns; tablets and
+ * computers never see it.
  */
 export function RotatePrompt() {
   const { t, lang } = useI18n();
@@ -32,7 +33,7 @@ export function RotatePrompt() {
       <p className="font-display text-2xl leading-[1.6] font-black [text-wrap:balance]">
         {lang === 'my' || lang === 'ja' ? phrases(t.rotate.title) : t.rotate.title}
       </p>
-      <p className="max-w-[22rem] text-[0.95rem] text-ink-soft [text-wrap:pretty]">{lang === 'my' || lang === 'ja' ? phrases(t.rotate.body) : t.rotate.body}</p>
+      <p className="rotate-body max-w-[22rem] text-[0.95rem] [text-wrap:pretty]">{lang === 'my' || lang === 'ja' ? phrases(t.rotate.body) : t.rotate.body}</p>
     </div>
   );
 }
