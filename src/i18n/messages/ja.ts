@@ -13,6 +13,10 @@ export const ja: Messages = {
     sub: '新聞フォトブース',
     home: 'ပုံရိပ် daily — 一面に戻る',
   },
+  rotate: {
+    title: 'スマートフォンを\u200b横向きに\u200bしてください',
+    body: '新聞は\u200b横長の\u200b紙面に\u200b組まれています。\u200b続けるには\u200b端末を\u200b横向きに\u200bしてください。',
+  },
   lang: {
     label: '言語',
     choose: '言語を選択',

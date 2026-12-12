@@ -1236,3 +1236,51 @@
   font-variant-caps: normal;
   letter-spacing: 0.04em;
 }
+
+/* ---- Phones held upright: ask for landscape ------------------------ */
+.rotate-prompt {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 540px) {
+  .rotate-prompt {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+    color: var(--color-ink);
+    background: url('../assets/paper.webp') 0 0 / 1400px 1400px repeat var(--color-paper);
+  }
+  html {
+    overflow: hidden;
+  }
+  /* Open dialogs sit in the top layer, above any z-index: hide them until the phone turns. */
+  dialog[open],
+  dialog[open]::backdrop {
+    visibility: hidden;
+  }
+  .rotate-phone {
+    animation: turn-phone 2.4s var(--ease-out-soft) infinite;
+  }
+}
+@keyframes turn-phone {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  55%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-phone {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+}

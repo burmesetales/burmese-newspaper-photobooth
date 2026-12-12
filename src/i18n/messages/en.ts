@@ -15,6 +15,10 @@ export const en = {
     sub: 'Newspaper Photobooth',
     home: 'ပုံရိပ် daily — back to the front page',
   },
+  rotate: {
+    title: 'Please turn your phone sideways',
+    body: 'The newspaper is laid out for a wide page. Turn your phone to landscape to carry on.',
+  },
   lang: {
     label: 'Language',
     choose: 'Choose language',

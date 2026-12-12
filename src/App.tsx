@@ -3,6 +3,7 @@ import { Booth } from './components/camera/Booth';
 import { Editor } from './components/editor/Editor';
 import { Landing } from './components/landing/Landing';
 import { LegalPage } from './components/privacy/LegalPage';
+import { RotatePrompt } from './components/ui/RotatePrompt';
 import { Welcome } from './components/privacy/Welcome';
 import { useI18n } from './i18n';
 import { type DocRoute, type Route, useHashRoute } from './lib/useHashRoute';
@@ -110,8 +111,11 @@ export default function App() {
 
   // Keyed by screen only: a language change never remounts a screen.
   return (
-    <div key={key} className="screen-in">
-      {screen}
-    </div>
+    <>
+      <div key={key} className="screen-in">
+        {screen}
+      </div>
+      <RotatePrompt />
+    </>
   );
 }

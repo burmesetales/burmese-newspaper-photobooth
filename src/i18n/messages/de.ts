@@ -13,6 +13,10 @@ export const de: Messages = {
     sub: 'Zeitungs-Fotokabine',
     home: 'ပုံရိပ် daily — zurück zur Titelseite',
   },
+  rotate: {
+    title: 'Bitte drehen Sie Ihr Handy quer',
+    body: 'Die Zeitung ist für eine breite Seite gesetzt. Drehen Sie Ihr Handy ins Querformat, um weiterzumachen.',
+  },
   lang: {
     label: 'Sprache',
     choose: 'Sprache wählen',
