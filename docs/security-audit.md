@@ -6,6 +6,13 @@ dependencies, Git history (all 11 commits, all branches), GitHub repository sett
 This records what was found **before** changes were made. Status of each item after the hardening
 work is in the last column.
 
+> **Changed since this audit (12 December 2026):** anonymous daily visitor counting with Google
+> Analytics 4 was added (`public/analytics.js`). It loads Google's tag from www.googletagmanager.com
+> (allowed in the CSP) and sets the first-party `_ga` cookies; advertising, ad personalisation and
+> Google signals are off, and photos and typed text are never sent. Statements below that the site
+> sets no cookies and contacts only Open-Meteo describe the site as audited, before this change.
+> See [SECURITY.md](../SECURITY.md) and the Privacy & Safety page for the current behaviour.
+
 ## Architecture as found
 
 - Static single-page app (React 18, Vite 6, TypeScript). No backend, no serverless functions,
