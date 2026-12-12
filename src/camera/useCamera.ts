@@ -127,6 +127,8 @@ export function useCamera() {
         const onMeta = () => setResolution({ w: video.videoWidth, h: video.videoHeight });
         if (video.readyState >= 1) onMeta();
         else video.addEventListener('loadedmetadata', onMeta, { once: true });
+        // Phones swap the frame's width and height when turned.
+        video.onresize = onMeta;
       }
       setStatus('live');
       // Labels are only exposed after permission is granted.

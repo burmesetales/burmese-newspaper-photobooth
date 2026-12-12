@@ -48,7 +48,7 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
 
       {live && (
         <>
-          <div className="fade-in pointer-events-none absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:top-5">
+          <div className="fade-in pointer-events-none absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-ink/75 px-3 py-0.5 sm:top-5">
             <span className="text-sm leading-relaxed whitespace-nowrap text-paper">{shotLabel}</span>
             <span className="flex gap-1" aria-hidden="true">
               {taken.map((f, i) => (
@@ -57,7 +57,7 @@ export function Viewfinder({ videoRef, status, mirrored, countdown, flashKey, sh
             </span>
           </div>
           {/* Camera status, stated where the eye already is. */}
-          <div className="fade-in pointer-events-none absolute bottom-3 left-1/2 flex max-w-[calc(100%-5rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink/70 px-3 py-0.5 backdrop-blur-sm sm:bottom-5">
+          <div className="fade-in pointer-events-none absolute bottom-3 left-1/2 flex max-w-[calc(100%-5rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink/75 px-3 py-0.5 sm:bottom-5">
             <span className="h-2 w-2 shrink-0 rounded-full bg-stamp ring-1 ring-paper/60" aria-hidden="true" />
             <span className="truncate text-xs leading-relaxed text-paper">{t.booth.onDevice}</span>
           </div>

@@ -58,6 +58,10 @@
        noise filter here made Safari redraw the grain on every repaint). */
     background-image: url('../assets/grain.webp');
     background-size: 240px 240px;
+    /* The page runs edge to edge (viewport-fit=cover); keep content clear of
+       an iPhone's notch and rounded corners when it is held sideways. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
   /* ---- Per-script typography -------------------------------------
      Leading utilities read --leading-*; redefining them per language makes
@@ -169,9 +173,11 @@
       transform 120ms ease,
       box-shadow 120ms ease;
   }
-  .btn-ink:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 5px 5px 0 var(--color-paper-shadow);
+  @media (hover: hover) {
+    .btn-ink:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--color-paper-shadow);
+    }
   }
   .btn-ink:active:not(:disabled) {
     transform: translate(3px, 3px);
@@ -354,18 +360,26 @@
     background-size 320ms ease,
     text-shadow 220ms ease;
 }
-.ink-link:hover,
 .ink-link:focus-visible {
   color: var(--color-ink);
   background-size: 100% 1px;
   text-shadow: 0 0 0.6px currentColor;
 }
+@media (hover: hover) {
+  .ink-link:hover {
+    color: var(--color-ink);
+    background-size: 100% 1px;
+    text-shadow: 0 0 0.6px currentColor;
+  }
+}
 .ink-icon {
   transition: filter 220ms ease;
 }
-:hover > .ink-icon,
-.ink-icon:hover {
-  filter: drop-shadow(0 0 0.5px currentColor) drop-shadow(0 0 0.5px currentColor);
+@media (hover: hover) {
+  :hover > .ink-icon,
+  .ink-icon:hover {
+    filter: drop-shadow(0 0 0.5px currentColor) drop-shadow(0 0 0.5px currentColor);
+  }
 }
 
 /* The lead button: a worn ink block that takes full ink under the hand, and presses like a stamp. */
@@ -391,14 +405,23 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93  0 0 0 0 .89  0 0 0 0 .8  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   transition: opacity 260ms ease;
 }
-.btn-stamp:hover:not(:disabled),
 .btn-stamp:focus-visible {
   background: #0d0b08;
   border-color: #0d0b08;
 }
-.btn-stamp:hover:not(:disabled)::before,
+@media (hover: hover) {
+  .btn-stamp:hover:not(:disabled) {
+    background: #0d0b08;
+    border-color: #0d0b08;
+  }
+}
 .btn-stamp:focus-visible::before {
   opacity: 0.12;
+}
+@media (hover: hover) {
+  .btn-stamp:hover:not(:disabled)::before {
+    opacity: 0.12;
+  }
 }
 /* Keyboard focus clears the offset shadow so the ring reads as a ring. */
 .btn-stamp:focus-visible {
@@ -454,9 +477,13 @@
   .brand-mark {
     transition: transform 320ms var(--ease-out-soft);
   }
-  .brand:hover .brand-mark,
   .brand:focus-visible .brand-mark {
     transform: rotate(-4deg) scale(1.04);
+  }
+  @media (hover: hover) {
+    .brand:hover .brand-mark {
+      transform: rotate(-4deg) scale(1.04);
+    }
   }
 
   .step {
@@ -516,27 +543,37 @@
     color: var(--color-paper-light);
     font-weight: 600;
   }
-  .ui-btn-primary:hover:not(:disabled) {
-    background: #000;
+  @media (hover: hover) {
+    .ui-btn-primary:hover:not(:disabled) {
+      background: #000;
+    }
   }
   .ui-btn-outline {
     border-color: rgb(27 24 19 / 0.35);
     background: rgb(255 252 242 / 0.4);
   }
-  .ui-btn-outline:hover:not(:disabled) {
-    border-color: var(--color-ink);
-    background: rgb(255 252 242 / 0.85);
+  @media (hover: hover) {
+    .ui-btn-outline:hover:not(:disabled) {
+      border-color: var(--color-ink);
+      background: rgb(255 252 242 / 0.85);
+    }
   }
-  .ui-btn-quiet:hover:not(:disabled),
   .ui-btn-quiet[aria-expanded='true'] {
     background: rgb(27 24 19 / 0.07);
+  }
+  @media (hover: hover) {
+    .ui-btn-quiet:hover:not(:disabled) {
+      background: rgb(27 24 19 / 0.07);
+    }
   }
   .ui-btn-ghost {
     color: var(--color-ink-soft);
   }
-  .ui-btn-ghost:hover:not(:disabled) {
-    color: var(--color-ink);
-    background: rgb(27 24 19 / 0.06);
+  @media (hover: hover) {
+    .ui-btn-ghost:hover:not(:disabled) {
+      color: var(--color-ink);
+      background: rgb(27 24 19 / 0.06);
+    }
   }
   .chev {
     transition: transform 220ms var(--ease-out-soft);
@@ -570,10 +607,15 @@
     border-radius: 4px;
     transition: background-color 120ms ease;
   }
-  .menu-item:hover,
   .menu-item:focus-visible {
     background: rgb(27 24 19 / 0.07);
     outline: none;
+  }
+  @media (hover: hover) {
+    .menu-item:hover {
+      background: rgb(27 24 19 / 0.07);
+      outline: none;
+    }
   }
 
   /* ---- Form controls --------------------------------------------- */
@@ -608,8 +650,10 @@
       box-shadow 160ms ease,
       background-color 160ms ease;
   }
-  .field:hover {
-    border-color: rgb(27 24 19 / 0.4);
+  @media (hover: hover) {
+    .field:hover {
+      border-color: rgb(27 24 19 / 0.4);
+    }
   }
   .field:focus {
     outline: none;
@@ -656,8 +700,10 @@
     min-height: 2rem;
     font-size: 0.78rem;
   }
-  .seg-item:hover:not(:disabled):not([aria-checked='true']) {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    .seg-item:hover:not(:disabled):not([aria-checked='true']) {
+      color: var(--color-ink);
+    }
   }
   .seg-item[aria-checked='true'] {
     color: var(--color-paper-light);
@@ -715,8 +761,10 @@
     color: var(--color-paper-light);
     transition: background-color 180ms ease;
   }
-  .tickbox:hover {
-    background: rgb(27 24 19 / 0.06);
+  @media (hover: hover) {
+    .tickbox:hover {
+      background: rgb(27 24 19 / 0.06);
+    }
   }
   .tickbox[aria-checked='true'] {
     background: var(--color-ink);
@@ -771,9 +819,11 @@
       border-radius 240ms var(--ease-out-soft),
       background-color 240ms ease;
   }
-  .shutter:hover:not(:disabled) .shutter-core {
-    width: 3.4rem;
-    height: 3.4rem;
+  @media (hover: hover) {
+    .shutter:hover:not(:disabled) .shutter-core {
+      width: 3.4rem;
+      height: 3.4rem;
+    }
   }
   .shutter[data-shooting='true'] .shutter-core {
     width: 1.5rem;
@@ -798,8 +848,10 @@
       background-color 160ms ease,
       border-color 160ms ease;
   }
-  .tile:hover {
-    background: rgb(27 24 19 / 0.05);
+  @media (hover: hover) {
+    .tile:hover {
+      background: rgb(27 24 19 / 0.05);
+    }
   }
   .tile[aria-checked='true'] {
     border-color: var(--color-ink);
@@ -809,15 +861,19 @@
     box-shadow: 0 6px 14px -8px rgb(60 40 10 / 0.45);
     transition: transform 260ms var(--ease-out-soft);
   }
-  .tile:hover .tile-sheet {
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .tile:hover .tile-sheet {
+      transform: translateY(-2px);
+    }
   }
   .swatch {
     border-radius: 5px;
     transition: background-color 160ms ease;
   }
-  .swatch:hover {
-    background: rgb(27 24 19 / 0.05);
+  @media (hover: hover) {
+    .swatch:hover {
+      background: rgb(27 24 19 / 0.05);
+    }
   }
   .swatch-img {
     border-radius: 3px;
@@ -828,8 +884,10 @@
   .swatch-img canvas {
     transition: transform 320ms var(--ease-out-soft);
   }
-  .swatch:hover .swatch-img canvas {
-    transform: scale(1.05);
+  @media (hover: hover) {
+    .swatch:hover .swatch-img canvas {
+      transform: scale(1.05);
+    }
   }
   .swatch[aria-checked='true'] .swatch-img {
     outline-color: var(--color-ink);
@@ -840,8 +898,10 @@
   .sheet-lift {
     transition: transform 320ms var(--ease-out-soft), box-shadow 320ms var(--ease-out-soft);
   }
-  .sheet-lift:hover {
-    transform: translateY(-3px);
+  @media (hover: hover) {
+    .sheet-lift:hover {
+      transform: translateY(-3px);
+    }
   }
 
   /* Landing specimens are also the layout choice: the whole card lifts under the
@@ -853,9 +913,13 @@
   .specimen:focus-visible {
     outline: none;
   }
-  .specimen:hover .sheet-lift,
   .specimen:focus-visible .sheet-lift {
     transform: translateY(-3px);
+  }
+  @media (hover: hover) {
+    .specimen:hover .sheet-lift {
+      transform: translateY(-3px);
+    }
   }
   .specimen-sheet {
     outline: 2px solid transparent;
@@ -1055,6 +1119,18 @@
 .sheet-dialog[open] {
   animation: dialog-in 320ms var(--ease-out-soft) both;
 }
+.sheet-dialog {
+  /* Full-screen on phones: keep the sheet's content clear of the notch. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* iPhone Safari zooms the page into any field set below 16px; keep those at 16px there. */
+@supports (-webkit-touch-callout: none) {
+  .ios-zoom-safe {
+    font-size: 16px;
+  }
+}
 .sheet-dialog::backdrop {
   background: rgb(27 24 19 / 0.66);
 }
@@ -1157,8 +1233,10 @@
     text-underline-offset: 0.25em;
     transition: color 160ms ease, text-decoration-color 160ms ease;
   }
-  .welcome-link:hover {
-    text-decoration-color: transparent;
+  @media (hover: hover) {
+    .welcome-link:hover {
+      text-decoration-color: transparent;
+    }
   }
   .welcome-shield {
     animation: pop-in 420ms var(--ease-out-soft) 180ms both;

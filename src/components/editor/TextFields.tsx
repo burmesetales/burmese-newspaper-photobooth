@@ -57,7 +57,7 @@ export function TextFields({ text, photos, pageLang, onText, onCaption }: Props)
           {t.editor.pickDate}
           <input
             type="date"
-            className="rounded-md border border-ink/25 bg-paper-light/70 px-2 py-0.5 text-[0.78rem]"
+            className="ios-zoom-safe rounded-md border border-ink/25 bg-paper-light/70 px-2 py-0.5 text-[0.78rem]"
             onChange={(e) => {
               if (!e.target.value) return;
               const [y, m, d] = e.target.value.split('-').map(Number);
@@ -84,7 +84,7 @@ export function TextFields({ text, photos, pageLang, onText, onCaption }: Props)
       </fieldset>
 
       <Field id="f-story" label={t.editor.story}>
-        <textarea id="f-story" rows={5} maxLength={600} value={text.story} onChange={(e) => onText({ story: e.target.value })} className="field resize-y text-sm" />
+        <textarea id="f-story" rows={5} maxLength={600} value={text.story} onChange={(e) => onText({ story: e.target.value })} className="field ios-zoom-safe resize-y text-sm" />
       </Field>
       <Field id="f-mast" label={t.editor.masthead}>
         <input id="f-mast" maxLength={24} value={text.masthead} onChange={(e) => onText({ masthead: e.target.value })} className="field field-display font-bold" />
